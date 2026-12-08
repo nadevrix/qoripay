@@ -10,6 +10,7 @@ export function Navbar() {
   const navItems = [
     { href: "/ramp", label: lang === "es" ? "Convertir" : "Convert" },
     { href: "/checkout", label: lang === "es" ? "Cobrar" : "Get paid" },
+    { href: "/agents", label: lang === "es" ? "Agentes" : "Agents" },
     { href: "/docs", label: "Docs" },
   ];
 

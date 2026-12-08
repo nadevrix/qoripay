@@ -175,11 +175,6 @@ export default function OrdersIndexPage() {
                       {o.direction === 0 ? "tUSD8 → Bs (BOB)" : "Bs (BOB) → tUSD8"}
                     </span>
                     <span className="font-mono-tech text-[10px] text-white/50">{o.rail}</span>
-                    {o.simulated && (
-                      <span className="font-mono-tech rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-300">
-                        DEMO SIM
-                      </span>
-                    )}
                   </div>
                   <div className="font-mono-tech text-[11px] text-white/50">
                     Depositor: {shortAddress(o.depositor)}

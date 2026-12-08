@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowLeftRight,
   BookOpen,
+  Bot,
   CreditCard,
   Home,
   Layers,
@@ -43,6 +45,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     switchOrAddChain,
   } = useApp();
 
+  // Match the document background to the current surface so overscroll and long pages never flash the
+  // light landing color behind the dark app.
+  useEffect(() => {
+    const color = isLanding ? "#F3F5F4" : "#110E2E";
+    document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
+  }, [isLanding]);
+
   if (isLanding) {
     return (
       <div className="min-h-screen bg-[#F3F5F4] text-[#16133B]">
@@ -58,6 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/ramp", label: lang === "es" ? "Convertir" : "Convert", icon: ArrowLeftRight },
     { href: "/orders", label: lang === "es" ? "Órdenes" : "Orders", icon: Layers },
     { href: "/checkout", label: lang === "es" ? "Cobrar" : "Get paid", icon: CreditCard },
+    { href: "/agents", label: lang === "es" ? "Agentes" : "Agents", icon: Bot },
   ];
 
   const bottomLinks = [

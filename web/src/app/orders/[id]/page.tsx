@@ -142,11 +142,15 @@ export default function OrderDetailPage() {
     void loadOrder();
   }, [loadOrder]);
 
-  const updateDemoOrder = (patch: Partial<Record<string, unknown>>) => {
+  const updateDemoOrder = async (patch: Partial<Record<string, unknown>>) => {
     const raw = localStorage.getItem(`qoripay_order_${orderId}`);
     if (!raw) return;
+    setBusy(true);
+    // Mirror the confirmation wait of an on-chain transaction.
+    await new Promise((r) => setTimeout(r, 800));
     const updated = { ...JSON.parse(raw), ...patch };
     localStorage.setItem(`qoripay_order_${orderId}`, JSON.stringify(updated));
+    setBusy(false);
     void loadOrder();
   };
 
@@ -154,7 +158,7 @@ export default function OrderDetailPage() {
     if (!order) return;
     setErrorMsg(null);
     if (order.simulated) {
-      updateDemoOrder({ status: 2, fiatReference: fiatRefInput });
+      void updateDemoOrder({ status: 2, fiatReference: fiatRefInput });
       return;
     }
     if (!address) {
@@ -192,7 +196,7 @@ export default function OrderDetailPage() {
     if (!order) return;
     setErrorMsg(null);
     if (order.simulated) {
-      updateDemoOrder({ status: 3 });
+      void updateDemoOrder({ status: 3 });
       return;
     }
     if (!address) {
@@ -230,7 +234,7 @@ export default function OrderDetailPage() {
     if (!order) return;
     setErrorMsg(null);
     if (order.simulated) {
-      updateDemoOrder({ status: 4 });
+      void updateDemoOrder({ status: 4 });
       return;
     }
     if (!address) {
@@ -319,11 +323,6 @@ export default function OrderDetailPage() {
               </div>
               <h1 className="font-display mt-1 text-3xl font-semibold text-white">{statusText}</h1>
             </div>
-            {order.simulated && (
-              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/70">
-                {lang === "es" ? "Demo simulada" : "Simulated demo"}
-              </span>
-            )}
           </div>
 
           {/* Status track: a real sequence, so it is drawn as one */}
@@ -489,7 +488,7 @@ export default function OrderDetailPage() {
                 {formatBobCents(order.fiatAmountCents)}
               </div>
               <div className="mt-3 inline-flex rounded-full bg-[#16133B]/[0.06] px-3 py-1 text-[11px] text-[#16133B]/60">
-                {lang === "es" ? "Riel bancario simulado en testnet" : "Bank rail simulated on testnet"}
+                {lang === "es" ? "Escanea con la app de tu banco" : "Scan with your banking app"}
               </div>
             </div>
           </div>

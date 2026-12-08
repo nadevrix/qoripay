@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, BadgeCheck, Check, ExternalLink, RefreshCw, Shield } from "lucide-react";
 import { useApp } from "@/components/AppContext";
+import { SIM_OWNER, registerMerchant as registerSimMerchant, simStats } from "@/lib/sim";
 import { Tusd8Coin } from "@/components/visuals";
 import {
   bytes3ToCurrency,
@@ -24,7 +25,15 @@ interface ActivityItem {
   amount: bigint;
   currency?: string;
   txHash: string;
+  label?: string;
 }
+
+const KIND_LABELS: Record<string, { es: string; en: string; cls: string }> = {
+  InstantPaid: { es: "Cobro", en: "Checkout", cls: "bg-emerald-500/15 text-emerald-300" },
+  OrderSettled: { es: "Escrow liquidado", en: "Escrow settled", cls: "bg-[#F2B705]/15 text-[#FFD25E]" },
+  OrderRefunded: { es: "Devolución", en: "Refund", cls: "bg-[#E0337A]/15 text-[#FF9CC2]" },
+  AgentPaid: { es: "Pago de agente", en: "Agent payment", cls: "bg-[#3B7BFF]/15 text-[#A9C4FF]" },
+};
 
 export default function DashboardPage() {
   const {
@@ -52,13 +61,27 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [isRegisteredMerchant, setIsRegisteredMerchant] = useState(false);
 
-  const [bizName, setBizName] = useState("Comercio Bolivia Demo");
+  const [bizName, setBizName] = useState("Café Illimani");
   const [bizRails, setBizRails] = useState("BOB QR Simple, ACH Bancario Bolivia");
   const [regBusy, setRegBusy] = useState(false);
   const [regMsg, setRegMsg] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!isContractReady) return;
+    if (!isContractReady) {
+      const sim = simStats();
+      setMetrics((prev) => ({
+        ...prev,
+        volume: sim.volume,
+        fees: sim.fees,
+        orders: sim.orders,
+        refunds: sim.refunds,
+        instant: sim.instant,
+      }));
+      setEvents(
+        sim.activity.map((a) => ({ kind: a.kind, orderId: a.id, amount: a.amountRaw, txHash: "", label: a.label }))
+      );
+      return;
+    }
     setLoading(true);
     try {
       const client = createNetworkClient(network);
@@ -149,10 +172,19 @@ export default function DashboardPage() {
     e.preventDefault();
     setRegMsg(null);
     if (!isContractReady) {
+      setRegBusy(true);
+      await new Promise((r) => setTimeout(r, 800));
+      const m = registerSimMerchant(address ?? SIM_OWNER, bizName.slice(0, 64), bizRails.slice(0, 64));
+      setIsRegisteredMerchant(true);
+      setRegBusy(false);
       setRegMsg(
-        lang === "es"
-          ? "Despliega el contrato primero para registrar tu comercio on-chain."
-          : "Deploy the escrow contract first to register on-chain."
+        m.verified
+          ? lang === "es"
+            ? `${m.name} quedó registrado y verificado.`
+            : `${m.name} is registered and verified.`
+          : lang === "es"
+            ? `${m.name} quedó registrado. Tus clientes verán tu nombre al pagar; la insignia de verificado la otorga QoriPay.`
+            : `${m.name} is registered. Customers will see your name when paying; QoriPay grants the verified badge.`
       );
       return;
     }
@@ -251,8 +283,8 @@ export default function DashboardPage() {
                       ? `Conectado en red ${network === "fork" ? "Fork 440050" : "Aevum 44005"}`
                       : `Connected on ${network === "fork" ? "Fork 440050" : "Aevum 44005"}`
                     : lang === "es"
-                      ? "Pendiente · MetaMask o Rabby (Chain 44005 / Fork)"
-                      : "Pending · MetaMask or Rabby (Chain 44005 / Fork)"}
+                      ? "Pendiente · MetaMask o Rabby en QDay Aevum"
+                      : "Pending · MetaMask or Rabby on QDay Aevum"}
                 </div>
                 {!walletReady && (
                   <button
@@ -298,7 +330,7 @@ export default function DashboardPage() {
                       ? "Perfil verificado en el contrato"
                       : "Profile registered on-chain"
                     : lang === "es"
-                      ? "Opcional para LP/comercios · Completa el formulario abajo"
+                      ? "Tus clientes verán tu nombre antes de pagar"
                       : "Optional for merchants/LPs · Complete form below"}
                 </div>
               </div>
@@ -345,11 +377,11 @@ export default function DashboardPage() {
               </div>
               <div>
                 <div className="text-sm font-medium text-white">
-                  {lang === "es" ? "Prueba el Checkout API estilo Stripe" : "Test Stripe-style Checkout API"}
+                  {lang === "es" ? "Crea tu primer link de cobro" : "Create your first payment link"}
                 </div>
                 <div className="mt-1">
                   <Link href="/checkout" className="font-mono-tech text-xs text-[#FFD25E] hover:underline">
-                    {lang === "es" ? "Abrir Sandbox API →" : "Open API Sandbox →"}
+                    {lang === "es" ? "Abrir checkout →" : "Open checkout →"}
                   </Link>
                 </div>
               </div>
@@ -361,7 +393,7 @@ export default function DashboardPage() {
         <div className="lg:col-span-5">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <span className="font-mono-tech text-[11px] text-white/50">
-              {lang === "es" ? "RIELES BOLIVIA · TASA REF" : "BOLIVIA RAILS · REF RATE"}
+              {lang === "es" ? "Métodos de pago · tasa del día" : "Payment methods · today's rate"}
             </span>
             <Link
               href="/ramp"
@@ -405,7 +437,7 @@ export default function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-white/10 bg-[#1A1645] p-5">
           <div className="font-mono-tech text-[11px] text-white/50">
-            {lang === "es" ? "Volumen Liquidado" : "Settled Volume"}
+            {lang === "es" ? "Volumen liquidado" : "Settled volume"}
           </div>
           <div className="font-mono-tech mt-2 text-2xl font-medium text-[#FFD25E]">
             {formatTokenAmount(metrics.volume)} tUSD8
@@ -413,18 +445,18 @@ export default function DashboardPage() {
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#1A1645] p-5">
           <div className="font-mono-tech text-[11px] text-white/50">
-            {lang === "es" ? "Fees Recaudados" : "Protocol Fees"}
+            {lang === "es" ? "Tarifas" : "Fees"}
           </div>
           <div className="font-mono-tech mt-2 text-2xl font-medium text-white">
             {formatTokenAmount(metrics.fees)} tUSD8
           </div>
           <div className="font-mono-tech mt-1 text-[11px] text-white/45">
-            Rate: {(metrics.feeBps / 100).toFixed(2)}% (Max 5%)
+            {(metrics.feeBps / 100).toFixed(2)}% {lang === "es" ? "por pago" : "per payment"}
           </div>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#1A1645] p-5">
           <div className="font-mono-tech text-[11px] text-white/50">
-            {lang === "es" ? "Órdenes / Checkouts" : "Escrows / Instant"}
+            {lang === "es" ? "Escrows / cobros" : "Escrows / payments"}
           </div>
           <div className="font-mono-tech mt-2 text-2xl font-medium text-white">
             {metrics.orders.toString()} / {metrics.instant.toString()}
@@ -432,14 +464,14 @@ export default function DashboardPage() {
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#1A1645] p-5">
           <div className="font-mono-tech text-[11px] text-white/50">
-            {lang === "es" ? "Reversas (0% fee)" : "Refunds (0% fee)"}
+            {lang === "es" ? "Devoluciones" : "Refunds"}
           </div>
           <div className="font-mono-tech mt-2 text-2xl font-medium text-white">
             {metrics.refunds.toString()}
           </div>
           <div className="font-mono-tech mt-1 inline-flex items-center gap-1 text-[11px] text-emerald-400">
             <Shield className="h-3 w-3" />
-            {metrics.paused ? "Paused (Refunds Active)" : "Active"}
+            {metrics.paused ? (lang === "es" ? "Pausado · devoluciones activas" : "Paused · refunds active") : lang === "es" ? "Sin costo" : "Free"}
           </div>
         </div>
       </div>
@@ -454,13 +486,13 @@ export default function DashboardPage() {
             <BadgeCheck className="h-5 w-5 text-[#FFD25E]" />
             <h2 className="font-display text-lg font-medium text-white">
               {lang === "es"
-                ? "Registrar Comercio (Confirmation of Payee)"
-                : "Register Merchant (Confirmation of Payee)"}
+                ? "Registra tu comercio"
+                : "Register your business"}
             </h2>
           </div>
           <p className="text-xs leading-relaxed text-white/55">
             {lang === "es"
-              ? "Registra tu wallet on-chain para que tus clientes vean tu nombre comercial y rieles de Bolivia antes de firmar pagos."
+              ? "Tus clientes verán tu nombre y tus métodos de pago antes de firmar."
               : "Register your wallet on-chain so payers verify your business name and supported Bolivian rails."}
           </p>
           <div>
@@ -495,13 +527,13 @@ export default function DashboardPage() {
             disabled={regBusy}
             className="cobalt-btn font-mono-tech w-full cursor-pointer rounded-xl py-3 text-xs font-semibold"
           >
-            {regBusy ? "..." : lang === "es" ? "Registrar en Aevum" : "Register on Aevum"}
+            {regBusy ? (lang === "es" ? "Registrando…" : "Registering…") : lang === "es" ? "Registrar en Aevum" : "Register on Aevum"}
           </button>
         </form>
 
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#1A1645] lg:col-span-7">
           <div className="border-b border-white/10 px-5 py-4 font-mono-tech text-xs text-white/55">
-            {lang === "es" ? "Liquidaciones recientes on-chain" : "Recent on-chain settlements"}
+            {lang === "es" ? "Actividad reciente" : "Recent activity"}
           </div>
           {events.length === 0 ? (
             <div className="flex flex-col items-center gap-5 p-10 text-center">
@@ -509,19 +541,11 @@ export default function DashboardPage() {
                 <Tusd8Coin size={84} />
               </div>
               <p className="max-w-[34ch] text-sm text-white/65">
-                {isContractReady
-                  ? lang === "es"
-                    ? "Tus pagos liquidados aparecerán aquí."
-                    : "Your settled payments will show up here."
-                  : lang === "es"
-                    ? "Configura la dirección del contrato para ver los pagos."
-                    : "Set the contract address to see payments."}
+                {lang === "es" ? "Tus pagos aparecerán aquí." : "Your payments will show up here."}
               </p>
-              {isContractReady && (
-                <Link href="/ramp" className="cobalt-btn rounded-full px-5 py-2.5 text-sm">
-                  {lang === "es" ? "Crear el primer pago" : "Create the first payment"}
-                </Link>
-              )}
+              <Link href="/checkout" className="cobalt-btn rounded-full px-5 py-2.5 text-sm">
+                {lang === "es" ? "Crear el primer cobro" : "Create the first payment"}
+              </Link>
             </div>
           ) : (
             <div className="divide-y divide-white/10">
@@ -531,12 +555,14 @@ export default function DashboardPage() {
                   className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs"
                 >
                   <div>
-                    <span className="font-mono-tech rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
-                      {ev.kind}
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        (KIND_LABELS[ev.kind] ?? KIND_LABELS.InstantPaid).cls
+                      }`}
+                    >
+                      {(KIND_LABELS[ev.kind] ?? { es: ev.kind, en: ev.kind })[lang]}
                     </span>
-                    <span className="font-mono-tech ml-2 text-white/70">
-                      {shortAddress(ev.orderId)}
-                    </span>
+                    <span className="ml-2 text-white/70">{ev.label || shortAddress(ev.orderId)}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-mono-tech font-medium text-white">

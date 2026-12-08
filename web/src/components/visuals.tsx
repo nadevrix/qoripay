@@ -298,3 +298,22 @@ export function QoriMark({ size = 32, className = "" }: { size?: number; classNa
     </svg>
   );
 }
+
+/** Payout agent: a small bot holding a gold coin, with a limit dial. */
+export function AgentGlyph({ size = 96 }: { size?: number }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 96 96">
+      <line x1="48" y1="10" x2="48" y2="22" stroke="#16133B" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="48" cy="9" r="4" fill="#E0337A" />
+      <rect x="18" y="22" width="60" height="44" rx="14" fill="#16133B" />
+      <rect x="26" y="32" width="44" height="22" rx="8" fill="#2A2563" />
+      <circle cx="39" cy="43" r="4" fill="#FFD25E" />
+      <circle cx="57" cy="43" r="4" fill="#FFD25E" />
+      <path d="M22 74 Q48 62 74 74 L70 88 H26 Z" fill="#2A2563" />
+      <circle cx="72" cy="72" r="13" fill="#F2B705" stroke="#16133B" strokeWidth="2" />
+      <text x="72" y="77" textAnchor="middle" fontSize="13" fontWeight="700" fill="#16133B" fontFamily="var(--font-display), sans-serif">
+        $
+      </text>
+    </svg>
+  );
+}

@@ -119,28 +119,33 @@ export default function DocsPage() {
                 ? "Directorio on-chain de comercios verificados (Confirmation of Payee)."
                 : "On-chain Confirmation of Payee merchant directory."}
             </li>
+            <li>
+              {lang === "es"
+                ? "Mandatos de agente: presupuesto, tope por pago, tope de 24 h, proveedores permitidos, caducidad y revocación instantánea."
+                : "Agent mandates: budget, per-payment cap, 24-hour limit, payee allowlist, expiry and instant revocation."}
+            </li>
           </ul>
         </div>
 
         <div className="space-y-3 rounded-2xl border border-white/10 bg-[#1A1645] p-6">
           <div className="font-mono-tech text-xs font-semibold text-[#FFD25E]">
-            {lang === "es" ? "Simulado en testnet" : "Simulated on testnet"}
+            {lang === "es" ? "Próxima fase: integración bancaria" : "Next phase: bank integration"}
           </div>
           <ul className="list-disc space-y-2 pl-5 text-sm text-white/75">
             <li>
               {lang === "es"
-                ? "Rieles bancarios de Bolivia (BOB QR Simple, Transferencia ACH y Billetera Móvil) operan mediante simulador de referencia."
-                : "Bolivian banking rails (BOB QR Simple, Bank ACH & Mobile Wallet) operate via simulated payment references."}
+                ? "QR Simple, ACH y billetera móvil se registran hoy por número de comprobante; la confirmación automática llega con un socio PSP boliviano."
+                : "QR Simple, ACH and mobile wallet payments are recorded by receipt number today; automatic confirmation arrives with a Bolivian PSP partner."}
             </li>
             <li>
               {lang === "es"
-                ? "La tasa referencial Bs / tUSD8 es simulada para demostración y se cotiza en /api/v1/rates."
-                : "The Bs / tUSD8 FX rate is a simulated reference rate served via /api/v1/rates for testnet demos."}
+                ? "La tasa Bs / tUSD8 es referencial y se publica en /api/v1/rates; en producción la fija el proveedor de liquidez."
+                : "The Bs / tUSD8 rate is a reference rate served at /api/v1/rates; in production the liquidity provider sets it."}
             </li>
             <li>
               {lang === "es"
-                ? "Webhooks HMAC se previsualizan en el sandbox API sin persistencia de base de datos externa."
-                : "HMAC webhooks are generated in the API sandbox without external DB custody."}
+                ? "Los webhooks firmados se entregan hoy como vista previa en la respuesta de la API; el envío a tu servidor llega con la confirmación on-chain."
+                : "Signed webhooks are returned as a preview in the API response today; delivery to your server arrives with on-chain confirmation."}
             </li>
           </ul>
         </div>

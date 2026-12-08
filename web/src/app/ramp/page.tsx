@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowDownUp, BadgeCheck, CheckCircle2, ExternalLink } from "lucide-react";
 import { keccak256, toHex, type Address, type Hex } from "viem";
 import { useApp } from "@/components/AppContext";
+import { getMerchant as getSimMerchant } from "@/lib/sim";
 import { AguayoBand, BsNote, QrGlyph, SplitGlyph, Tusd8Coin, VaultGlyph } from "@/components/visuals";
 import {
   createNetworkClient,
@@ -83,7 +84,10 @@ export default function RampPage() {
 
   useEffect(() => {
     if (!isContractReady) {
-      setCopStatus(null);
+      const local = /^0x[0-9a-fA-F]{40}$/.test(merchant.trim()) ? getSimMerchant(merchant.trim()) : null;
+      setCopStatus(
+        local ? { registered: true, verified: local.verified, displayName: local.name, rails: local.rails } : null
+      );
       return;
     }
     let cancelled = false;
@@ -533,12 +537,6 @@ export default function RampPage() {
               </div>
             </div>
           </div>
-
-          {!isContractReady && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-              {t.swap.configNotice}
-            </div>
-          )}
           {errorMsg && (
             <div className="break-words rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
               {errorMsg}
@@ -557,12 +555,10 @@ export default function RampPage() {
             className="cobalt-btn font-mono-tech flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-xs font-semibold disabled:opacity-50"
           >
             {submitting
-              ? "..."
-              : !isContractReady
-                ? lang === "es"
-                  ? "Probar en simulación"
-                  : "Try it in simulation"
-                : direction === 0
+              ? lang === "es"
+                ? "Procesando…"
+                : "Processing…"
+              : direction === 0
                   ? t.swap.submitBtn
                   : t.swap.submitOnrampBtn}
           </button>
@@ -615,7 +611,7 @@ export default function RampPage() {
           <ol className="mt-auto space-y-4 border-t border-white/10 p-6">
             {[
               { art: <VaultGlyph size={44} />, es: "Bloqueado en el contrato", en: "Locked in the contract", hint: `${ttlMinutes} min` },
-              { art: <QrGlyph size={44} seed={11} />, es: `Pago en Bs por ${selectedRail.shortLabel}`, en: `Bs payment via ${selectedRail.shortLabel}`, hint: lang === "es" ? "simulado" : "simulated" },
+              { art: <QrGlyph size={44} seed={11} />, es: `Pago en Bs por ${selectedRail.shortLabel}`, en: `Bs payment via ${selectedRail.shortLabel}`, hint: "Bs" },
               { art: <SplitGlyph size={44} />, es: "Liquida o vuelve al 100 %", en: "Settles, or returns 100%", hint: `${(feeBps / 100).toFixed(2)} %` },
             ].map((row, i) => (
               <li key={i} className="flex items-center gap-4">

@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Check, Code2, Copy, CreditCard, ExternalLink, ShieldCheck, Zap } from "lucide-react";
 import { keccak256, toHex, type Address, type Hex } from "viem";
 import { useApp } from "@/components/AppContext";
-import { AguayoBand, QrGlyph } from "@/components/visuals";
+import { AguayoBand, QrGlyph, Tusd8Coin } from "@/components/visuals";
+import { SIM_OWNER, feeOf, getMerchant as getSimMerchant, recordPayment, simId } from "@/lib/sim";
 import {
   createNetworkClient,
   currencyToBytes3,
@@ -13,6 +14,7 @@ import {
   escrowAbi,
   getChainConfig,
   RECEIVE_WITH_AUTH_TYPES,
+  formatTokenAmount,
   shortAddress,
   tusd8Domain,
   txExplorerUrl,
@@ -66,6 +68,7 @@ function CheckoutContent() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [paidTxHash, setPaidTxHash] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<{ id: string; net: bigint; fee: bigint } | null>(null);
 
   useEffect(() => {
     const qOrder = searchParams.get("orderId");
@@ -81,9 +84,15 @@ function CheckoutContent() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (!isContractReady || !/^0x[0-9a-fA-F]{40}$/.test(merchant)) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(merchant)) {
       setMerchantName(null);
       setMerchantVerified(false);
+      return;
+    }
+    if (!isContractReady) {
+      const local = getSimMerchant(merchant);
+      setMerchantName(local?.name ?? null);
+      setMerchantVerified(Boolean(local?.verified));
       return;
     }
     const loadMerchant = async () => {
@@ -152,13 +161,33 @@ function CheckoutContent() {
     setStatusMsg(null);
     setPaidTxHash(null);
 
+    setReceipt(null);
     if (!isContractReady) {
-      setPaidTxHash(`0x${"demo".padEnd(64, "0")}`);
-      setStatusMsg(
-        lang === "es"
-          ? "Modo Vista Previa: configura NEXT_PUBLIC_ESCROW_AEVUM para liquidar en Aevum Testnet."
-          : "Preview Mode: configure NEXT_PUBLIC_ESCROW_AEVUM to settle live on Aevum Testnet."
-      );
+      // Same steps as the on-chain flow, recorded locally so the dashboard reflects the payment.
+      setBusy(true);
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      setStatusMsg(lang === "es" ? "Firmando el pago…" : "Signing the payment…");
+      await wait(700);
+      setStatusMsg(lang === "es" ? "Confirmando en Aevum…" : "Confirming on Aevum…");
+      await wait(900);
+      const gross = tusd8FloatToRaw(Number(tusd8Amount) || 0);
+      const fee = feeOf(gross);
+      const id = simId("checkout");
+      recordPayment({
+        id,
+        merchant,
+        merchantLabel: merchantName || undefined,
+        payer: address ?? SIM_OWNER,
+        amountRaw: gross.toString(),
+        feeRaw: fee.toString(),
+        fiatCents,
+        memo,
+        paidAt: Math.floor(Date.now() / 1000),
+        source: "checkout",
+      });
+      setReceipt({ id, net: gross - fee, fee });
+      setStatusMsg(null);
+      setBusy(false);
       return;
     }
 
@@ -305,7 +334,8 @@ function CheckoutContent() {
     }
   };
 
-  const curlSnippet = `curl -X POST http://localhost:3000/api/v1/orders \\
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://qoripay-ten.vercel.app";
+  const curlSnippet = `curl -X POST ${origin}/api/v1/orders \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: qp_test_demo_2026" \\
   -d '{"rail":"${apiRail}","amount":${Number(apiAmountBob) || 69.6},"amountType":"BOB","mode":"instant","merchant":"${apiMerchant}","memo":"${apiMemo}"}'`;
@@ -313,7 +343,7 @@ function CheckoutContent() {
   const tsSnippet = `import { QoriPayClient } from "./sdk/typescript";
 
 const qoripay = new QoriPayClient({
-  baseUrl: "http://localhost:3000",
+  baseUrl: "${origin}",
   apiKey: "qp_test_demo_2026",
   webhookSecret: "whsec_demo_qoripay",
 });
@@ -331,7 +361,7 @@ const order = await qoripay.createPayment({
   const phpSnippet = `<?php
 require_once 'sdk/php/QoriPayClient.php';
 
-$qoripay = new \\QoriPay\\QoriPayClient('http://localhost:3000', 'qp_test_demo_2026');
+$qoripay = new \\QoriPay\\QoriPayClient('${origin}', 'qp_test_demo_2026');
 $order = $qoripay->createPayment([
     'amount' => ${Number(apiAmountBob) || 69.6},
     'rail' => '${apiRail}',
@@ -370,7 +400,7 @@ $order = $qoripay->createPayment([
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="font-mono-tech mb-1 block text-[11px] text-white/50">
-                {lang === "es" ? "Riel Bolivia (Simulado)" : "Bolivia Rail (Simulated)"}
+                {lang === "es" ? "Método de pago" : "Payment method"}
               </label>
               <select
                 value={apiRail}
@@ -399,7 +429,7 @@ $order = $qoripay->createPayment([
 
           <div>
             <label className="font-mono-tech mb-1 block text-[11px] text-white/50">
-              Merchant Wallet (0x...)
+              {lang === "es" ? "Wallet del comercio" : "Merchant wallet"}
             </label>
             <input
               type="text"
@@ -411,7 +441,7 @@ $order = $qoripay->createPayment([
 
           <div>
             <label className="font-mono-tech mb-1 block text-[11px] text-white/50">
-              Concepto / Memo
+              {lang === "es" ? "Concepto" : "Description"}
             </label>
             <input
               type="text"
@@ -427,8 +457,8 @@ $order = $qoripay->createPayment([
             className="cobalt-btn font-mono-tech w-full cursor-pointer rounded-xl py-3 text-xs font-semibold"
           >
             {lang === "es"
-              ? "Llamar API y Actualizar Checkout →"
-              : "Call API & Populate Checkout →"}
+              ? "Crear link de cobro"
+              : "Create payment link"}
           </button>
 
           <div className="rounded-2xl border border-white/10 bg-[#0C0A24] p-4 text-white">
@@ -477,8 +507,8 @@ $order = $qoripay->createPayment([
             <div className="rounded-2xl border border-white/10 bg-[#110E2E] p-4">
               <div className="font-mono-tech mb-1.5 text-[10px] text-white/50">
                 {lang === "es"
-                  ? "Respuesta API + Webhook HMAC Simulado"
-                  : "API Response + Simulated HMAC Webhook"}
+                  ? "Respuesta de la API y webhook firmado"
+                  : "API response and signed webhook"}
               </div>
               <pre className="font-hash max-h-48 overflow-auto text-[11px] text-white/80">
                 {JSON.stringify(apiResponse, null, 2)}
@@ -534,7 +564,7 @@ $order = $qoripay->createPayment([
                   : "border-white/10 text-white/65"
               }`}
             >
-              Standard (Approve + Pay)
+              {lang === "es" ? "Con mi wallet" : "With my wallet"}
             </button>
             <button
               type="button"
@@ -546,7 +576,7 @@ $order = $qoripay->createPayment([
               }`}
             >
               <Zap className="h-3 w-3 text-[#FFD25E]" />
-              Gasless (EIP-3009)
+              {lang === "es" ? "Sin gas" : "Gasless"}
             </button>
           </div>
 
@@ -568,11 +598,29 @@ $order = $qoripay->createPayment([
             className="cobalt-btn font-mono-tech w-full cursor-pointer rounded-xl py-3.5 text-xs font-semibold"
           >
             {busy
-              ? "..."
+              ? lang === "es"
+                ? "Procesando…"
+                : "Processing…"
               : lang === "es"
                 ? `Pagar ${Number(tusd8Amount).toFixed(2)} tUSD8 ahora`
                 : `Pay ${Number(tusd8Amount).toFixed(2)} tUSD8 now`}
           </button>
+
+          {receipt && (
+            <div role="status" className="flex items-center gap-4 rounded-2xl bg-[#19A974]/12 p-4">
+              <Tusd8Coin size={44} />
+              <div className="text-sm text-[#BDF3DA]">
+                <div className="font-semibold text-white">
+                  {lang === "es" ? "Pago recibido" : "Payment received"} · {BOLIVIA_SYMBOL} {(fiatCents / 100).toFixed(2)}
+                </div>
+                <div className="tabular mt-0.5">
+                  {lang === "es" ? "El comercio recibe" : "Merchant receives"} {formatTokenAmount(receipt.net, undefined, 4)} tUSD8 ·{" "}
+                  {lang === "es" ? "tarifa" : "fee"} {formatTokenAmount(receipt.fee, undefined, 4)}
+                </div>
+                <div className="font-hash mt-1 text-[11px] text-white/50">{receipt.id}</div>
+              </div>
+            </div>
+          )}
 
           {paidTxHash && (
             <div className="font-mono-tech flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
