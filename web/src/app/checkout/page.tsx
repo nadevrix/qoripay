@@ -59,6 +59,8 @@ function CheckoutContent() {
   const [memo, setMemo] = useState<string>("Plan Pro Bolivia · Factura #1042");
   const [payMode, setPayMode] = useState<"gasless" | "standard">("standard");
   const [merchantName, setMerchantName] = useState<string | null>(null);
+  // Only the owner can set `verified`; anyone can self-register a display name.
+  const [merchantVerified, setMerchantVerified] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -81,6 +83,7 @@ function CheckoutContent() {
   useEffect(() => {
     if (!isContractReady || !/^0x[0-9a-fA-F]{40}$/.test(merchant)) {
       setMerchantName(null);
+      setMerchantVerified(false);
       return;
     }
     const loadMerchant = async () => {
@@ -93,8 +96,10 @@ function CheckoutContent() {
           args: [merchant as Address],
         });
         setMerchantName(prof.registered ? prof.displayName : null);
+        setMerchantVerified(Boolean(prof.registered && prof.verified));
       } catch {
         setMerchantName(null);
+        setMerchantVerified(false);
       }
     };
     void loadMerchant();
@@ -490,10 +495,14 @@ $order = $qoripay->createPayment([
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-display text-lg font-semibold">{merchantName || shortAddress(merchant)}</span>
-                  {merchantName && (
+                  {merchantVerified ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#19A974]/12 px-2 py-0.5 text-[11px] font-semibold text-[#0F7A52]">
                       <ShieldCheck className="h-3 w-3" />
                       {lang === "es" ? "Verificado" : "Verified"}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full bg-[#F26B1D]/12 px-2 py-0.5 text-[11px] font-semibold text-[#A8440C]">
+                      {lang === "es" ? "Sin verificar" : "Unverified"}
                     </span>
                   )}
                 </div>
