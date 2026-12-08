@@ -29,6 +29,8 @@ interface IERC3009 {
 ///      2. Instant API checkout with atomic platform fee splitting.
 ///      3. Gasless buyer/depositor authorization via EIP-3009 `receiveWithAuthorization`.
 ///      4. On-chain Confirmation of Payee merchant/LP registry.
+///      5. Agent spending mandates: pre-funded budgets an agent key can spend on allow-listed payees,
+///         bounded by per-payment and rolling 24h limits, an expiry, and instant owner revocation.
 contract QoriPayEscrow is Ownable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -101,9 +103,35 @@ contract QoriPayEscrow is Ownable, ReentrancyGuard {
         string memo;
     }
 
+    /// @notice A pre-funded budget that one agent key may spend on allow-listed payees.
+    struct Mandate {
+        address owner;
+        address agent;
+        uint64 expiresAt;
+        uint64 windowStart;
+        bool revoked;
+        uint256 maxPerPayment;
+        uint256 dailyLimit;
+        uint256 spentInWindow;
+        uint256 balance;
+        uint256 totalSpent;
+    }
+
+    struct MandateParams {
+        address agent;
+        uint256 maxPerPayment;
+        uint256 dailyLimit;
+        uint64 ttlSeconds;
+        uint256 deposit;
+        address[] payees;
+    }
+
     uint16 public constant MAX_FEE_BPS = 500; // Hard cap: 5.00%
     uint64 public constant MIN_TTL = 5 minutes;
     uint64 public constant MAX_TTL = 7 days;
+    uint64 public constant MAX_MANDATE_TTL = 30 days;
+    uint256 public constant MAX_MANDATE_PAYEES = 10;
+    uint64 public constant MANDATE_WINDOW = 1 days;
 
     IERC20 public immutable token;
     address public feeRecipient;
@@ -119,6 +147,9 @@ contract QoriPayEscrow is Ownable, ReentrancyGuard {
     mapping(address merchant => MerchantProfile) private _merchants;
     mapping(bytes32 orderId => Order) private _orders;
     mapping(bytes32 orderId => InstantPayment) private _instantPayments;
+    mapping(bytes32 mandateId => Mandate) private _mandates;
+    mapping(bytes32 mandateId => mapping(address payee => bool)) private _mandatePayeeAllowed;
+    mapping(bytes32 mandateId => address[]) private _mandatePayees;
 
     event MerchantRegistered(address indexed merchant, string displayName, string supportedRails);
     event MerchantVerified(address indexed merchant, bool verified);
@@ -155,6 +186,25 @@ contract QoriPayEscrow is Ownable, ReentrancyGuard {
         string memo
     );
 
+    event MandateCreated(
+        bytes32 indexed mandateId,
+        address indexed owner,
+        address indexed agent,
+        uint256 maxPerPayment,
+        uint256 dailyLimit,
+        uint64 expiresAt
+    );
+    event MandateFunded(bytes32 indexed mandateId, uint256 amount, uint256 balance);
+    event MandateRevoked(bytes32 indexed mandateId, uint256 refunded);
+    event AgentPaid(
+        bytes32 indexed mandateId,
+        bytes32 indexed paymentId,
+        address indexed payee,
+        uint256 amount,
+        uint256 feeAmount,
+        uint256 spentInWindow
+    );
+
     error ZeroAddress();
     error ZeroAmount();
     error ContractPaused();
@@ -168,6 +218,16 @@ contract QoriPayEscrow is Ownable, ReentrancyGuard {
     error OrderNotExpiredYet(uint64 expiresAt);
     error OrderExpired(uint64 expiresAt);
     error InstantPaymentAlreadyPaid(bytes32 orderId);
+    error InvalidMandateParams();
+    error MandateAlreadyExists(bytes32 mandateId);
+    error MandateNotFound(bytes32 mandateId);
+    error MandateInactive(bytes32 mandateId);
+    error NotMandateOwner();
+    error NotMandateAgent();
+    error PayeeNotAllowed(address payee);
+    error ExceedsPerPaymentLimit(uint256 amount, uint256 limit);
+    error ExceedsDailyLimit(uint256 amount, uint256 remaining);
+    error InsufficientMandateBalance(uint256 amount, uint256 balance);
 
     modifier whenNotPaused() {
         if (paused) revert ContractPaused();
@@ -399,6 +459,136 @@ contract QoriPayEscrow is Ownable, ReentrancyGuard {
                 keccak256(bytes(memo))
             )
         );
+    }
+
+    // ---------------------------------------------------------------------
+    // Agent spending mandates
+    // ---------------------------------------------------------------------
+
+    /// @notice Create a mandate: lock `deposit` tUSD8 that `agent` may spend on `payees`
+    ///         within `maxPerPayment` per payment and `dailyLimit` per rolling 24h window.
+    /// @dev Least privilege by construction: a non-empty payee allowlist is mandatory, the agent can never
+    ///      be the owner, the mandate always expires (max 30 days) and the owner can revoke at any time.
+    function createMandate(bytes32 mandateId, MandateParams calldata p) external nonReentrant whenNotPaused {
+        if (mandateId == bytes32(0) || _mandates[mandateId].owner != address(0)) {
+            revert MandateAlreadyExists(mandateId);
+        }
+        if (p.agent == address(0) || p.agent == msg.sender) revert InvalidMandateParams();
+        if (p.maxPerPayment == 0 || p.dailyLimit < p.maxPerPayment) revert InvalidMandateParams();
+        if (p.ttlSeconds < MIN_TTL || p.ttlSeconds > MAX_MANDATE_TTL) revert InvalidTtl(p.ttlSeconds);
+        uint256 payeeCount = p.payees.length;
+        if (payeeCount == 0 || payeeCount > MAX_MANDATE_PAYEES) revert InvalidMandateParams();
+
+        Mandate storage m = _mandates[mandateId];
+        m.owner = msg.sender;
+        m.agent = p.agent;
+        m.maxPerPayment = p.maxPerPayment;
+        m.dailyLimit = p.dailyLimit;
+        m.expiresAt = uint64(block.timestamp) + p.ttlSeconds;
+        m.windowStart = uint64(block.timestamp);
+
+        for (uint256 i; i < payeeCount; ++i) {
+            address payee = p.payees[i];
+            if (payee == address(0)) revert ZeroAddress();
+            if (!_mandatePayeeAllowed[mandateId][payee]) {
+                _mandatePayeeAllowed[mandateId][payee] = true;
+                _mandatePayees[mandateId].push(payee);
+            }
+        }
+
+        emit MandateCreated(mandateId, msg.sender, p.agent, p.maxPerPayment, p.dailyLimit, m.expiresAt);
+
+        if (p.deposit > 0) {
+            m.balance = p.deposit;
+            emit MandateFunded(mandateId, p.deposit, p.deposit);
+            token.safeTransferFrom(msg.sender, address(this), p.deposit);
+        }
+    }
+
+    /// @notice Top up an active mandate. Only the owner can add funds.
+    function fundMandate(bytes32 mandateId, uint256 amount) external nonReentrant whenNotPaused {
+        Mandate storage m = _mandates[mandateId];
+        if (m.owner == address(0)) revert MandateNotFound(mandateId);
+        if (msg.sender != m.owner) revert NotMandateOwner();
+        if (m.revoked || block.timestamp > m.expiresAt) revert MandateInactive(mandateId);
+        if (amount == 0) revert ZeroAmount();
+
+        m.balance += amount;
+        emit MandateFunded(mandateId, amount, m.balance);
+        token.safeTransferFrom(msg.sender, address(this), amount);
+    }
+
+    /// @notice Instantly revoke a mandate and return its unspent balance to the owner.
+    /// @dev Works while paused and after expiry, so an owner can always recover unspent funds.
+    function revokeMandate(bytes32 mandateId) external nonReentrant {
+        Mandate storage m = _mandates[mandateId];
+        if (m.owner == address(0)) revert MandateNotFound(mandateId);
+        if (msg.sender != m.owner) revert NotMandateOwner();
+        if (m.revoked) revert MandateInactive(mandateId);
+
+        m.revoked = true;
+        uint256 refund = m.balance;
+        m.balance = 0;
+
+        emit MandateRevoked(mandateId, refund);
+        if (refund > 0) {
+            token.safeTransfer(m.owner, refund);
+        }
+    }
+
+    /// @notice Agent pays an allow-listed payee from the mandate budget, with the protocol fee split atomically.
+    /// @dev Checks run cheapest-first and every limit violation reverts with a typed error, so an agent (or the
+    ///      UI) can pre-flight a payment with `eth_call` and show exactly which rule blocked it.
+    function agentPay(
+        bytes32 mandateId,
+        bytes32 paymentId,
+        address payee,
+        uint256 amount,
+        string calldata memo
+    ) external nonReentrant whenNotPaused {
+        Mandate storage m = _mandates[mandateId];
+        if (m.owner == address(0)) revert MandateNotFound(mandateId);
+        if (msg.sender != m.agent) revert NotMandateAgent();
+        if (m.revoked || block.timestamp > m.expiresAt) revert MandateInactive(mandateId);
+        if (!_mandatePayeeAllowed[mandateId][payee]) revert PayeeNotAllowed(payee);
+        if (amount > m.maxPerPayment) revert ExceedsPerPaymentLimit(amount, m.maxPerPayment);
+
+        if (block.timestamp >= m.windowStart + MANDATE_WINDOW) {
+            m.windowStart = uint64(block.timestamp);
+            m.spentInWindow = 0;
+        }
+        uint256 remaining = m.dailyLimit - m.spentInWindow;
+        if (amount > remaining) revert ExceedsDailyLimit(amount, remaining);
+        if (amount > m.balance) revert InsufficientMandateBalance(amount, m.balance);
+
+        m.spentInWindow += amount;
+        m.balance -= amount;
+        m.totalSpent += amount;
+
+        uint256 fee = _recordInstant(paymentId, m.owner, payee, amount, bytes3("USD"), 0, memo);
+        emit AgentPaid(mandateId, paymentId, payee, amount, fee, m.spentInWindow);
+
+        token.safeTransfer(payee, amount - fee);
+        if (fee > 0) {
+            token.safeTransfer(feeRecipient, fee);
+        }
+    }
+
+    function getMandate(bytes32 mandateId) external view returns (Mandate memory) {
+        return _mandates[mandateId];
+    }
+
+    function getMandatePayees(bytes32 mandateId) external view returns (address[] memory) {
+        return _mandatePayees[mandateId];
+    }
+
+    /// @notice How much the agent can still spend right now (min of window allowance and balance).
+    function mandateSpendableNow(bytes32 mandateId) external view returns (uint256) {
+        Mandate storage m = _mandates[mandateId];
+        if (m.owner == address(0) || m.revoked || block.timestamp > m.expiresAt) return 0;
+        uint256 spent = block.timestamp >= m.windowStart + MANDATE_WINDOW ? 0 : m.spentInWindow;
+        uint256 windowLeft = m.dailyLimit - spent;
+        return windowLeft < m.balance ? windowLeft : m.balance;
     }
 
     function getOrder(bytes32 orderId) external view returns (Order memory) {
