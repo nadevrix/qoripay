@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Sans, Unbounded } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/AppContext";
@@ -22,10 +22,16 @@ const geistMono = Geist_Mono({
   weight: ["400", "500", "600"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#16133B",
+};
+
 export const metadata: Metadata = {
-  title: "QoriPay — Infraestructura de Pagos tUSD8 ↔ Bs (Bolivia)",
+  applicationName: "QoriPay",
+  appleWebApp: { capable: true, title: "QoriPay", statusBarStyle: "black-translucent" },
+  title: "QoriPay · Cobra en bolivianos, recibe tUSD8",
   description:
-    "Escrow reversible y pasarela API en tUSD8 ↔ Bs (BOB) sobre QDay Aevum Testnet (Chain 44005).",
+    "Escrow reversible, cobros con link y agentes de pago con límites para comercios en Bolivia, sobre QDay Aevum.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

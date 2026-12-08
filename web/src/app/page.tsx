@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { useApp } from "@/components/AppContext";
+import { InstallApp } from "@/components/InstallApp";
 import {
+  AgentGlyph,
   AguayoBand,
   BsNote,
   PhoneCheckout,
@@ -34,10 +36,15 @@ const COPY = {
     rate: "Tasa referencial",
     refund: "Devolución",
     refundValue: "0 % de tarifa",
+    agentTitle: "Tu bot paga. Tú pones los límites.",
+    agentBody: "Delega pagos a proveedores con un presupuesto que el contrato hace cumplir.",
+    agentRules: ["Tope por pago", "Tope diario", "Solo proveedores permitidos", "Revocas al instante"],
+    agentCta: "Crear un agente",
+    appTitle: "Llévalo en tu celular",
+    appBody: "Instálala desde el navegador, sin tienda de apps. Abre directo en tus cobros.",
     devTitle: "Una llamada y tu tienda cobra",
     devBody: "API REST, SDK para TypeScript y PHP, y webhooks firmados.",
     devCta: "Ver la API",
-    simulated: "Rieles bancarios simulados en testnet",
   },
   en: {
     title: "Charge in bolivianos. Settle in tUSD8.",
@@ -57,10 +64,15 @@ const COPY = {
     rate: "Reference rate",
     refund: "Refund",
     refundValue: "0% fee",
+    agentTitle: "Your bot pays. You set the limits.",
+    agentBody: "Delegate supplier payouts with a budget the contract enforces.",
+    agentRules: ["Per-payment cap", "Daily limit", "Allowed payees only", "Revoke instantly"],
+    agentCta: "Create an agent",
+    appTitle: "Take it on your phone",
+    appBody: "Install it from the browser, no app store needed. Opens straight to your payments.",
     devTitle: "One call and your store gets paid",
     devBody: "REST API, TypeScript and PHP SDKs, and signed webhooks.",
     devCta: "See the API",
-    simulated: "Bank rails simulated on testnet",
   },
 } as const;
 
@@ -202,34 +214,101 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Developers: show the call and its result side by side */}
+      {/* Agents: the delegated-payments primitive, shown as the product card */}
       <section className="grid items-center gap-12 lg:grid-cols-2">
+        <div>
+          <h2 className="font-display max-w-[16ch] text-2xl font-semibold text-[#16133B] sm:text-3xl">{c.agentTitle}</h2>
+          <p className="mt-4 max-w-[44ch] text-[#16133B]/65">{c.agentBody}</p>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {c.agentRules.map((r) => (
+              <li key={r} className="rounded-full border border-[#16133B]/12 bg-white px-3.5 py-1.5 text-sm text-[#16133B]">
+                {r}
+              </li>
+            ))}
+          </ul>
+          <Link href="/agents" className="cobalt-btn mt-8 inline-flex rounded-full px-6 py-3 text-sm">
+            {c.agentCta}
+          </Link>
+        </div>
+        <div aria-hidden className="rounded-[32px] bg-[#16133B] p-7 text-white">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-white p-1.5">
+              <AgentGlyph size={44} />
+            </div>
+            <div className="font-display text-base font-semibold">{lang === "es" ? "Bot de proveedores" : "Supplier bot"}</div>
+            <span className="ml-auto rounded-full bg-[#19A974]/20 px-2.5 py-1 text-xs font-semibold text-[#7FE0B5]">
+              {lang === "es" ? "Activo" : "Active"}
+            </span>
+          </div>
+          {[
+            { k: lang === "es" ? "Gastado hoy" : "Spent today", v: "30,00 / 50,00", w: "60%", tone: "bg-[#F2B705]" },
+            { k: lang === "es" ? "Presupuesto" : "Budget", v: "90,00 / 120,00", w: "75%", tone: "bg-[#19A974]" },
+          ].map((m) => (
+            <div key={m.k} className="mt-6">
+              <div className="flex justify-between text-xs text-white/60">
+                <span>{m.k}</span>
+                <span className="tabular text-white">{m.v}</span>
+              </div>
+              <div className="mt-1.5 h-2 rounded-full bg-white/10">
+                <div className={`h-full rounded-full ${m.tone}`} style={{ width: m.w }} />
+              </div>
+            </div>
+          ))}
+          <div className="mt-6 space-y-2 text-sm">
+            <div className="flex items-center justify-between rounded-xl bg-[#19A974]/12 px-3.5 py-2.5">
+              <span>✓ Molinos Andinos</span>
+              <span className="tabular">15,00</span>
+            </div>
+            <div className="flex items-center justify-between rounded-xl bg-[#E0337A]/12 px-3.5 py-2.5 text-[#FFC4DA]">
+              <span>⛔ {lang === "es" ? "Supera el tope por pago" : "Above per-payment cap"}</span>
+              <span className="tabular">25,00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Install: a real PWA install, not a store badge */}
+      <section className="grid items-center gap-10 overflow-hidden rounded-[32px] bg-white px-7 pt-10 sm:px-12 lg:grid-cols-[1fr_auto] lg:pt-0">
+        <div className="lg:py-12">
+          <h2 className="font-display text-2xl font-semibold text-[#16133B] sm:text-3xl">{c.appTitle}</h2>
+          <p className="mt-4 max-w-[40ch] text-[#16133B]/65">{c.appBody}</p>
+          <InstallApp lang={lang} className="mt-8" />
+        </div>
+        <div className="mx-auto h-[300px] overflow-hidden lg:mt-12">
+          <PhoneCheckout merchant="Mercado Rodríguez" bs="34,80" tusd8="5,00" />
+        </div>
+      </section>
+
+      {/* Developers: the call itself is the illustration */}
+      <section className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <h2 className="font-display max-w-[16ch] text-2xl font-semibold text-[#16133B] sm:text-3xl">{c.devTitle}</h2>
           <p className="mt-4 max-w-[44ch] text-[#16133B]/65">{c.devBody}</p>
-          <pre className="font-hash mt-8 overflow-x-auto rounded-2xl bg-[#16133B] p-5 text-[12.5px] leading-relaxed text-white/85">
-            <code>
-              <span className="text-[#FFD25E]">POST</span> /api/v1/orders{"\n"}
-              {"{"}{"\n"}
-              {"  "}&quot;amount&quot;: <span className="text-[#FFD25E]">139.20</span>,{"\n"}
-              {"  "}&quot;amountType&quot;: <span className="text-[#7FE0B5]">&quot;BOB&quot;</span>,{"\n"}
-              {"  "}&quot;rail&quot;: <span className="text-[#7FE0B5]">&quot;QR_SIMPLE&quot;</span>{"\n"}
-              {"}"}
-            </code>
-          </pre>
           <Link
             href="/checkout"
-            className="mt-6 inline-flex rounded-full border border-[#16133B]/15 bg-white px-6 py-3 text-sm font-medium text-[#16133B] transition hover:border-[#16133B]/40"
+            className="mt-8 inline-flex rounded-full border border-[#16133B]/15 bg-white px-6 py-3 text-sm font-medium text-[#16133B] transition hover:border-[#16133B]/40"
           >
             {c.devCta}
           </Link>
         </div>
-        <div className="hidden justify-center rounded-[32px] bg-white py-12 lg:flex">
-          <PhoneCheckout merchant="Tienda Sucre" bs="69,60" tusd8="10,00" />
-        </div>
+        <pre className="font-hash overflow-x-auto rounded-[28px] bg-[#16133B] p-7 text-[13px] leading-relaxed text-white/85">
+          <code>
+            <span className="text-[#FFD25E]">POST</span> /api/v1/orders{"\n"}
+            {"{"} &quot;amount&quot;: <span className="text-[#FFD25E]">139.20</span>, &quot;amountType&quot;:{" "}
+            <span className="text-[#7FE0B5]">&quot;BOB&quot;</span>, &quot;rail&quot;:{" "}
+            <span className="text-[#7FE0B5]">&quot;QR_SIMPLE&quot;</span> {"}"}
+            {"\n\n"}
+            <span className="text-white/45">{"// 201 Created"}</span>
+            {"\n"}
+            {"{"}{"\n"}
+            {"  "}&quot;orderId&quot;: <span className="text-[#7FE0B5]">&quot;0x7f5c…5bda&quot;</span>,{"\n"}
+            {"  "}&quot;tusd8Amount&quot;: <span className="text-[#FFD25E]">&quot;20.000000&quot;</span>,{"\n"}
+            {"  "}&quot;checkoutPath&quot;: <span className="text-[#7FE0B5]">&quot;/checkout?orderId=…&quot;</span>,{"\n"}
+            {"  "}&quot;event&quot;: <span className="text-[#7FE0B5]">&quot;payment_intent.created&quot;</span>{"\n"}
+            {"}"}
+          </code>
+        </pre>
       </section>
-
-      <p className="-mt-12 text-center text-xs text-[#16133B]/45 sm:-mt-20">{c.simulated}</p>
     </div>
   );
 }
