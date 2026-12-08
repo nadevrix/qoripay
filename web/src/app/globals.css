@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/*
+ * QoriPay design tokens
+ * "Qori" = gold in Quechua. Gold marks money and primary actions; the aguayo
+ * (Andean woven textile) palette appears only inside the brand pattern and status colors.
+ */
+:root {
+  --salar: #f3f5f4; /* landing background, cool salt-flat white */
+  --noche: #16133b; /* ink + dark surfaces */
+  --noche-deep: #0c0a24; /* sidebar / deepest surface */
+  --app-bg: #110e2e; /* dApp background */
+  --app-card: #1a1645; /* dApp cards */
+  --qori: #f2b705; /* gold: money + primary action */
+  --qori-soft: #ffd25e;
+  --aguayo-magenta: #e0337a;
+  --aguayo-green: #19a974;
+  --aguayo-orange: #f26b1d;
+  --aguayo-blue: #3b7bff;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background-color: var(--salar);
+    color: var(--noche);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--qori);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Historically a monospace label face; now the body face with tabular figures.
+   Use .font-hash for addresses and transaction hashes, the only place mono earns its keep. */
+.font-mono-tech {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-hash {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.clean-pill-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(22, 19, 59, 0.08);
+  border-radius: 18px;
+}
+
+/* Primary action: gold with dark ink for contrast (WCAG AA). */
+.cobalt-btn {
+  background-color: var(--qori);
+  color: var(--noche);
+  font-weight: 600;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.cobalt-btn:hover:not(:disabled) {
+  background-color: var(--qori-soft);
+}
+
+.cobalt-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cobalt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.obsidian-btn {
+  background-color: var(--noche);
+  color: #ffffff;
+  border: 1px solid var(--noche);
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.obsidian-btn:hover:not(:disabled) {
+  background-color: #2a2563;
+}
+
+/* One orchestrated moment: the tUSD8 coin drops onto the phone in the hero. */
+@keyframes coin-drop {
+  0% {
+    transform: translate(40px, -120px) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(0, 8px) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes paid-pop {
+  0%,
+  70% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.anim-coin-drop {
+  animation: coin-drop 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.3s both;
+}
+
+.anim-paid-pop {
+  animation: paid-pop 1.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-coin-drop,
+  .anim-paid-pop {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
