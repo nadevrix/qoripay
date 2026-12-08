@@ -6,7 +6,7 @@
 
 **Charge in bolivianos. Settle in tUSD8.**
 
-Non-custodial escrow and checkout rails for Bolivian merchants, built on **QDay Aevum Testnet** (chain `44005`).
+Non-custodial escrow, payment links and spend-capped payment agents for Bolivian merchants, built on **QDay Aevum Testnet** (chain `44005`).
 
 [Live demo](https://qoripay-ten.vercel.app) · [Architecture](#architecture) · [Security model](SECURITY.md) · [Merchant SDKs](sdk/README.md) · [Guía en español](docs/GUIA_ES.md)
 
@@ -34,7 +34,9 @@ Bolivian businesses price everything in bolivianos (Bs) and get paid through the
 | **Escrow both ways** | Lock tUSD8 to sell it for Bs, or lock it as a liquidity provider so a buyer can purchase it with Bs. The contract holds the funds, not QoriPay. |
 | **Reversible by design** | If the Bs payment never arrives, the order expires and anyone can return 100 % of the tUSD8 to the depositor, at 0 % fee, even while the contract is paused. |
 | **Checkout in Bs** | One API call quotes a price in Bs and returns a hosted payment link. The buyer pays in tUSD8 (with gas, or gasless through EIP-3009) and the contract splits merchant net and fee atomically. |
-| **Confirmation of payee** | Merchants register a display name and supported rails on-chain, so payers see who they pay before they sign. |
+| **Payment agents with limits** | A merchant pre-funds a budget that one agent key (a payout bot) may spend on allow-listed suppliers, within a per-payment cap and a rolling 24-hour limit, until it expires or the merchant revokes it with one click. The contract enforces every limit. |
+| **Confirmation of payee** | Merchants register a display name and supported rails on-chain, so payers see who they pay before they sign. Only the operator can grant the verified badge. |
+| **Installable app** | The web app installs on Android, iPhone and desktop from the browser (PWA), with shortcuts to Get paid, Convert and Agents. |
 
 ### What is live and what is simulated
 
@@ -42,6 +44,7 @@ Bolivian businesses price everything in bolivianos (Bs) and get paid through the
 |---|---|
 | Escrow, refunds, fee split, merchant registry (`QoriPayEscrow.sol`) | **On-chain**, runs against the official tUSD8 contract |
 | Gasless EIP-3009 payments through the relayer | **On-chain** |
+| Agent spending mandates (caps, allowlist, expiry, revocation) | **On-chain** |
 | QR Simple / ACH / mobile wallet transfers in Bs | **Simulated**: the payment reference is written on-chain, but no bank is called |
 | Bs / tUSD8 rate (default 6.96) | **Simulated** reference rate |
 
@@ -53,9 +56,11 @@ Bolivian businesses price everything in bolivianos (Bs) and get paid through the
 |---|---|
 | <img src="docs/screenshots/convert.png" alt="Converter with rail selection and visual money flow" /> | <img src="docs/screenshots/escrow-room.png" alt="Escrow room with status track and simulated QR Simple receipt" /> |
 
-| Get paid with a link | Architecture |
+| Get paid with a link | Payment agents |
 |---|---|
-| <img src="docs/screenshots/checkout.png" alt="Merchant API simulator next to the hosted payment sheet" /> | <img src="docs/screenshots/architecture.png" alt="Architecture diagram from buyer to relayer to contract" /> |
+| <img src="docs/screenshots/checkout.png" alt="Merchant API panel next to the hosted payment sheet" /> | <img src="docs/screenshots/agents.png" alt="Agent mandate with daily and budget meters, an allowed payment and blocked attempts" /> |
+
+<p align="center"><img src="docs/screenshots/architecture.png" alt="Architecture diagram from buyer to relayer to contract" width="900" /></p>
 
 ---
 
@@ -99,6 +104,10 @@ stateDiagram-v2
 | `confirmAndSettle(orderId)` | Depositor / owner | Releases net to beneficiary and fee to treasury. |
 | `refundOrder(orderId)` | Beneficiary / owner / anyone after expiry | Returns 100 % to the depositor. Works while paused. |
 | `instantCheckout(...)` / `instantCheckoutWithAuthorization(...)` | Buyer / relayer | One-shot merchant payment with atomic fee split. |
+| `createMandate(id, params)` / `fundMandate(id, amount)` | Merchant | Pre-fund an agent budget with caps, payee allowlist and expiry (max 30 days). |
+| `agentPay(id, paymentId, payee, amount, memo)` | Agent key only | Pay an allow-listed payee within every limit; fee split atomically. |
+| `revokeMandate(id)` | Merchant | Stop the agent instantly and refund the unspent budget. Works while paused. |
+| `mandateSpendableNow(id)` | Anyone | What the agent can still spend right now. |
 | `registerMerchant(name, rails)` / `setMerchantVerified(addr, bool)` | Merchant / owner | Confirmation-of-payee registry. |
 | `orderAuthorizationNonce(...)` / `instantAuthorizationNonce(...)` | Clients | The EIP-3009 nonce the buyer must sign. |
 
@@ -117,6 +126,7 @@ Read the full model in [SECURITY.md](SECURITY.md). Highlights:
 
 - **The relayer cannot redirect payments.** The EIP-3009 nonce is a hash of the contract, the order id and every payment parameter, so changing the merchant invalidates the signature. Two regression tests cover this attack.
 - **Funds cannot be trapped.** Refunds work while paused, every order expires (5 min – 7 days), and expired orders can be refunded by anyone.
+- **Agents are boxed in.** A mandate names one agent key, a non-empty payee allowlist, a per-payment cap, a rolling 24 h limit and a mandatory expiry. Every violation reverts with a typed error, so the UI pre-flights payments with `eth_call` and shows exactly which rule blocked them. The owner revokes instantly, even while paused.
 - **Bounded fees.** Immutable 5 % cap; an order's fee is fixed at creation.
 - **API.** Constant-time API key check; creation returns only a signed `payment_intent.created` preview; webhook HMAC covers the timestamp and SDKs reject replays older than 5 minutes.
 
@@ -130,7 +140,7 @@ Read the full model in [SECURITY.md](SECURITY.md). Highlights:
 | QDay Aevum Testnet | `44005` | `QoriPayEscrow` | Pending testnet gas, see below |
 | Local Aevum fork | `440050` | `QoriPayEscrow` | `0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9` (deterministic via `make demo-fork`) |
 
-**Status.** The web faucet requires an Ethereum-mainnet balance and the Discord faucet was empty during the build window, so the contract has not been broadcast to `44005` yet. The [live demo](https://qoripay-ten.vercel.app) therefore runs the full flow in simulation, and the on-chain flow runs on a **local fork of Aevum Testnet** that executes the real tUSD8 contract code and state. Deploying to `44005` is one command once the deployer has gas:
+**Status.** The web faucet requires an Ethereum-mainnet balance and the Discord faucet was empty during the build window, so the contract has not been broadcast to `44005` yet. Until it is, the [live demo](https://qoripay-ten.vercel.app) runs every flow (escrow, payment links, agents, dashboard) on `web/src/lib/sim.ts`, a local engine that applies the contract's rules in the same order and with the same error names, so it blocks exactly what the chain would. The on-chain flow runs on a **local fork of Aevum Testnet** that executes the real tUSD8 contract code and state. Setting `NEXT_PUBLIC_ESCROW_AEVUM` switches the same screens to live transactions. Deploying to `44005` is one command once the deployer has gas:
 
 ```bash
 make deploy-aevum ACCOUNT=aevum-deployer PASSWORD_FILE=~/.foundry/aevum-deployer.password
@@ -174,6 +184,7 @@ Add the network to MetaMask: RPC `http://127.0.0.1:8555`, chain ID `440050`, sym
 | `make fork` | Local Aevum fork on port 8555. |
 | `make demo-fork TO=0x… [AMOUNT=200]` | Deploy on the fork, update `web/.env.local`, fund a wallet. |
 | `make deploy-aevum ACCOUNT=… [PASSWORD_FILE=…]` | Deploy to Aevum Testnet with an encrypted Foundry keystore. |
+| `make balance [ADDR=0x…]` | Show tQDAY and tUSD8 balances on Aevum Testnet. |
 | `make dev` | Start the web app. |
 
 ---
@@ -182,7 +193,7 @@ Add the network to MetaMask: RPC `http://127.0.0.1:8555`, chain ID `440050`, sym
 
 | Suite | Command | Covers |
 |---|---|---|
-| Unit, 9 tests | `make test` | Off-ramp settle with fee, on-ramp reverse flow, gasless escrow, gasless checkout, **two relayer-redirect attacks**, refund on expiry while paused, fee cap, merchant registry. |
+| Unit, 22 tests | `make test` | Escrow: off-ramp settle, on-ramp reverse flow, gasless escrow and checkout, **two relayer-redirect attacks**, refund on expiry while paused, fee cap, merchant registry. Agents: per-payment cap, rolling daily limit and reset, payee allowlist, agent-only spending, expiry, budget exhaustion, revocation refund while paused, pause kill switch, unsafe-parameter rejection. |
 | Fork, real tUSD8 | `make test-fork` | Gasless checkout against the live tUSD8 contract state from `44005`. |
 | End to end | `make fork`, `make demo-fork`, `make dev`, then `node sdk/examples/e2e-fork-checkout.mjs` | `POST /api/v1/orders` → EIP-3009 signature → `/api/relay` → `GET /api/v1/payments/:id`. |
 | CI | GitHub Actions | `forge fmt --check`, build, opcode check, unit tests, web typecheck and production build on every push. |
@@ -239,10 +250,11 @@ contracts/
   src/QoriPayEscrow.sol        escrow, instant checkout, payee registry
   src/mocks/MockUSD8.sol       EIP-3009 tUSD8 stand-in for plain Anvil
   script/Deploy.s.sol          deploys to Anvil, the fork or Aevum
-  test/                        unit tests and the Aevum fork test
+  test/                        escrow, mandate and Aevum fork tests
 web/                           Next.js 15 app (UI + REST API + relayer)
   src/app/                     pages and /api routes
-  src/components/visuals.tsx   SVG illustrations (aguayo band, coin, Bs note, QR)
+  src/components/visuals.tsx   SVG illustrations (aguayo band, coin, Bs note, QR, agent)
+  src/lib/sim.ts               local engine that mirrors the contract rules for the hosted demo
   src/lib/                     chain config, log chunking, rates, i18n
 sdk/                           TypeScript and PHP merchant SDKs, examples
 tools/                         Shanghai opcode checker, fork demo setup
@@ -255,7 +267,7 @@ docs/                          Spanish guide, screenshots
 
 1. **Real rails.** Partner with a Bolivian PSP or exchange desk so QR Simple confirmations arrive as signed webhooks instead of manual references.
 2. **Dispute module.** Replace the single owner arbiter with a multisig plus a time-locked appeal window.
-3. **Agent payments.** Per-agent session keys with daily spend caps so bots can pay suppliers within limits the merchant sets.
+3. **Agent SDK.** A small client so payout bots and AI agents can hold a mandate key and pay per request (HTTP 402 style) within the merchant's limits.
 4. **Mainnet.** Launch with QDay mainnet (February 2027) and post-quantum account support.
 5. **Store plugins.** WooCommerce and Shopify plugins on top of the PHP and TypeScript SDKs.
 

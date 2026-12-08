@@ -12,7 +12,7 @@ TUSD8_MM   := 0x4d4b7031D35B74215bebe33F6AF6e682Ea99d0b1
 ANVIL_0    := 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 AMOUNT     ?= 100
 
-.PHONY: help install build test test-fork check anvil fork deploy-local deploy-fork deploy-aevum deal demo-fork dev
+.PHONY: help install build test test-fork check anvil fork deploy-local deploy-fork deploy-aevum deal demo-fork balance dev
 
 help: ## Show available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36mmake %-14s\033[0m %s\n", $$1, $$2}'
@@ -62,6 +62,9 @@ deal: ## Fork only: fund TO with AMOUNT tUSD8 and 10 tQDAY
 
 demo-fork: ## Fork only: deploy escrow, write web/.env.local, optionally fund TO=0x... [AMOUNT=200]
 	@TO="$(TO)" AMOUNT="$(AMOUNT)" bash tools/demo-fork.sh
+
+balance: ## Show tQDAY and tUSD8 on Aevum Testnet (ADDR=0x..., default: aevum-deployer keystore)
+	@bash tools/balance.sh $(ADDR)
 
 dev: ## Start Next.js web app on http://localhost:3000
 	cd web && pnpm dev

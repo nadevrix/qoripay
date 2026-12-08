@@ -11,6 +11,7 @@ QoriPay moves stablecoins, so the contract is written to fail closed and to keep
 | **Depositor** (whoever locked tUSD8) | Release funds to the beneficiary with `confirmAndSettle`. | Take funds back before expiry while the counterparty may already have paid in Bs. |
 | **Beneficiary / merchant** | Cancel at any time with a 0 % fee refund to the depositor; submit a Bs payment reference. | Withdraw escrowed funds to itself without the depositor's confirmation. |
 | **Anyone** | Trigger the refund of an expired order that has no Bs reference. | Redirect a refund: it always goes to the original depositor. |
+| **Agent key** (mandate) | Pay allow-listed payees within the per-payment cap, the rolling 24 h limit and the remaining budget, until expiry. | Pay anyone else, exceed any limit, top up, extend or revoke its own mandate. |
 | **Relayer** (`/api/relay`) | Pay gas for a buyer's EIP-3009 signature. | Change merchant, beneficiary, amount, currency, TTL, rail or memo (see "Intent-bound nonces"). |
 | **Owner** (deployer) | Pause new orders, set the fee up to the immutable 5 % cap, verify merchants, arbitrate disputed orders. | Block refunds (refunds work while paused); raise the fee above 5 %; move funds of completed orders. |
 
@@ -26,12 +27,20 @@ orderAuthorizationNonce(orderId, OrderParams)
 
 A relayer or mempool observer that copies the signature and swaps the merchant gets a different nonce, so the tUSD8 signature check reverts. Regression tests: `test_InstantCheckoutGasless_RelayerCannotRedirectPayment`, `test_GaslessOrder_RelayerCannotSwapMerchant`.
 
+### Agent spending mandates
+- Least privilege by construction: one agent key, a mandatory non-empty payee allowlist (max 10), an agent that cannot be the owner, and a mandatory expiry of at most 30 days.
+- Limits checked cheapest-first on every `agentPay`: status/expiry, allowlist, per-payment cap, rolling 24 h window, remaining budget. Each violation reverts with a typed error (`PayeeNotAllowed`, `ExceedsPerPaymentLimit`, `ExceedsDailyLimit`, `InsufficientMandateBalance`, `MandateInactive`), so clients pre-flight with `eth_call` and a blocked payment never reaches the chain.
+- `revokeMandate` refunds the unspent budget immediately and works while the contract is paused; `setPaused` stops all agent spending at once.
+- Agent payments are recorded like checkouts (`getInstantPayment`) and emit `AgentPaid`, so every spend is auditable on-chain.
+
+Tests: `contracts/test/Mandates.t.sol` (13 tests).
+
 ### Funds are never trapped
 - `refundOrder` is callable while the contract is paused.
 - Every order has a TTL between 5 minutes and 7 days; after expiry without a Bs reference, anyone can return the funds to the depositor.
 - Refunds always charge 0 %.
 
-Test: `test_RefundOnExpiry_ZeroFee_EvenWhenPaused`.
+Tests: `test_RefundOnExpiry_ZeroFee_EvenWhenPaused`, `test_Revoke_RefundsUnspentAndStopsAgent_EvenWhenPaused`.
 
 ### Bounded fees
 `MAX_FEE_BPS = 500` is a compile-time constant. The fee of each escrow order is fixed when the order is created, so a later fee change cannot touch locked funds. Test: `test_CannotExceedMaxFeeCap`.
