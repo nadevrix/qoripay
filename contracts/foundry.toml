@@ -1,0 +1,22 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+# QDay Aevum runs the Shanghai EVM: MCOPY, TSTORE, TLOAD and blob opcodes do not exist.
+# Never raise evm_version to "cancun", or contracts will revert on-chain with `invalid opcode`.
+solc_version = "0.8.24"
+evm_version = "shanghai"
+optimizer = true
+optimizer_runs = 200
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[rpc_endpoints]
+aevum = "https://rpc-test.qday.info"
+local = "http://127.0.0.1:8545"
+fork = "http://127.0.0.1:8555"
+
+[fmt]
+line_length = 110

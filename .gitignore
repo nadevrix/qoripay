@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Next.js
+web/.next/
+web/out/
+web/build/
+.next/
+
+# Environment & secrets (never commit keys!)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+keystore/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Local browser automation artifacts
+.playwright-mcp/
+web/tsconfig.tsbuildinfo
+.vercel/
