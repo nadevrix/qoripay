@@ -251,9 +251,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Web3 Onboarding + Live Corridors Layout (inspired by clean Web3 dApp dashboards) */}
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid gap-10 xl:grid-cols-12">
         {/* Left: PRIMEROS PASOS Vertical Stepper */}
-        <div className="lg:col-span-7">
+        <div className="xl:col-span-7">
           <div className="border-b border-white/10 pb-3 font-mono-tech text-[11px] text-white/50">
             {lang === "es" ? "Primeros pasos" : "Getting started"}
           </div>
@@ -390,7 +390,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Right: BOLIVIA RAILS · BOB List */}
-        <div className="lg:col-span-5">
+        <div className="xl:col-span-5">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <span className="font-mono-tech text-[11px] text-white/50">
               {lang === "es" ? "Métodos de pago · tasa del día" : "Payment methods · today's rate"}
@@ -434,7 +434,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Live On-Chain Bento Metrics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-white/10 bg-[#1A1645] p-5">
           <div className="font-mono-tech text-[11px] text-white/50">
             {lang === "es" ? "Volumen liquidado" : "Settled volume"}
@@ -477,10 +477,10 @@ export default function DashboardPage() {
       </div>
 
       {/* Confirmation of Payee Registration & Recent Activity */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 xl:grid-cols-12">
         <form
           onSubmit={(e) => void handleRegisterMerchant(e)}
-          className="space-y-4 rounded-2xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-5"
+          className="space-y-4 rounded-2xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-5"
         >
           <div className="flex items-center gap-2">
             <BadgeCheck className="h-5 w-5 text-[#FFD25E]" />
@@ -531,7 +531,7 @@ export default function DashboardPage() {
           </button>
         </form>
 
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#1A1645] lg:col-span-7">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#1A1645] xl:col-span-7">
           <div className="border-b border-white/10 px-5 py-4 font-mono-tech text-xs text-white/55">
             {lang === "es" ? "Actividad reciente" : "Recent activity"}
           </div>

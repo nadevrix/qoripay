@@ -378,10 +378,10 @@ export default function AgentsPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 xl:grid-cols-12">
         <form
           onSubmit={handleCreate}
-          className="space-y-5 rounded-3xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-5 lg:self-start"
+          className="space-y-5 rounded-3xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-5 xl:self-start"
         >
           <div className="flex items-center gap-4">
             <div className="rounded-2xl bg-white p-2">
@@ -400,23 +400,21 @@ export default function AgentsPage() {
           </label>
 
           <div className="grid grid-cols-3 gap-3">
+            <p className="col-span-3 -mb-1 text-xs text-white/40">{es ? "Montos en tUSD8" : "Amounts in tUSD8"}</p>
             {[
               { k: es ? "Por pago" : "Per payment", v: perPayment, set: setPerPayment },
               { k: es ? "Por día" : "Per day", v: daily, set: setDaily },
               { k: es ? "Presupuesto" : "Budget", v: deposit, set: setDeposit },
             ].map((f) => (
-              <label key={f.k} className="block">
-                <span className="text-xs text-white/55">{f.k}</span>
-                <div className="mt-1 flex items-center rounded-xl border border-white/12 bg-[#110E2E] px-3 focus-within:border-[#F2B705]">
-                  <input
-                    inputMode="decimal"
-                    value={f.v}
-                    onChange={(e) => f.set(e.target.value.replace(",", "."))}
-                    aria-label={f.k}
-                    className="tabular w-full min-w-0 bg-transparent py-2.5 text-sm text-white outline-none"
-                  />
-                  <span className="text-[11px] text-white/40">tUSD8</span>
-                </div>
+              <label key={f.k} className="block min-w-0">
+                <span className="block truncate text-xs text-white/55">{f.k}</span>
+                <input
+                  inputMode="decimal"
+                  value={f.v}
+                  onChange={(e) => f.set(e.target.value.replace(",", "."))}
+                  aria-label={`${f.k} (tUSD8)`}
+                  className="tabular mt-1 w-full min-w-0 rounded-xl border border-white/12 bg-[#110E2E] px-3 py-2.5 text-sm text-white outline-none focus:border-[#F2B705]"
+                />
               </label>
             ))}
           </div>
@@ -430,7 +428,7 @@ export default function AgentsPage() {
                   type="button"
                   onClick={() => setDuration(d.seconds)}
                   aria-pressed={duration === d.seconds}
-                  className={`rounded-xl border px-3 py-2 text-sm transition ${
+                  className={`whitespace-nowrap rounded-xl border px-2 py-2 text-sm transition ${
                     duration === d.seconds
                       ? "border-[#F2B705] bg-[#F2B705]/15 text-white"
                       : "border-white/10 text-white/65 hover:border-white/30"
@@ -481,7 +479,7 @@ export default function AgentsPage() {
           </button>
         </form>
 
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-6 xl:col-span-7">
           {mandates.length === 0 ? (
             <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-white/15 p-12 text-center">
               <div className="rounded-2xl bg-white p-3">
@@ -574,10 +572,10 @@ function MandateCard({
         )}
       </header>
 
-      <div className="grid gap-5 p-6 sm:grid-cols-2">
+      <div className="grid gap-5 p-6 2xl:grid-cols-2">
         <Meter label={es ? "Gastado hoy" : "Spent today"} value={spentNow(m)} max={BigInt(m.dailyLimitRaw)} tone="bg-[#F2B705]" />
         <Meter label={es ? "Presupuesto restante" : "Budget left"} value={BigInt(m.balanceRaw)} max={BigInt(m.depositRaw)} tone="bg-[#19A974]" />
-        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/65 sm:col-span-2">
+        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/65 2xl:col-span-2">
           <span>
             {es ? "Tope por pago" : "Per payment"}{" "}
             <strong className="tabular text-white">{formatTokenAmount(BigInt(m.maxPerPaymentRaw))}</strong>
@@ -592,7 +590,7 @@ function MandateCard({
             </span>
           )}
         </div>
-        <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <div className="flex flex-wrap gap-2 2xl:col-span-2">
           {m.payees.map((p) => (
             <span key={p.address} className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/75">
               <ShieldCheck className="h-3 w-3 text-[#7FE0B5]" />

@@ -63,6 +63,7 @@ function CheckoutContent() {
   const [merchantName, setMerchantName] = useState<string | null>(null);
   // Only the owner can set `verified`; anyone can self-register a display name.
   const [merchantVerified, setMerchantVerified] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -87,12 +88,14 @@ function CheckoutContent() {
     if (!/^0x[0-9a-fA-F]{40}$/.test(merchant)) {
       setMerchantName(null);
       setMerchantVerified(false);
+      setProfileLoaded(true);
       return;
     }
     if (!isContractReady) {
       const local = getSimMerchant(merchant);
       setMerchantName(local?.name ?? null);
       setMerchantVerified(Boolean(local?.verified));
+      setProfileLoaded(true);
       return;
     }
     const loadMerchant = async () => {
@@ -106,9 +109,11 @@ function CheckoutContent() {
         });
         setMerchantName(prof.registered ? prof.displayName : null);
         setMerchantVerified(Boolean(prof.registered && prof.verified));
+        setProfileLoaded(true);
       } catch {
         setMerchantName(null);
         setMerchantVerified(false);
+        setProfileLoaded(true);
       }
     };
     void loadMerchant();
@@ -383,8 +388,8 @@ $order = $qoripay->createPayment([
         {lang === "es" ? "Cobrar con un link" : "Get paid with a link"}
       </h1>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 rounded-3xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-6">
+      <div className="grid gap-6 xl:grid-cols-12">
+        <div className="space-y-4 rounded-3xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-white">
               <Code2 className="h-4 w-4 text-[#FFD25E]" />
@@ -517,20 +522,22 @@ $order = $qoripay->createPayment([
           )}
         </div>
 
-        <div className="space-y-5 rounded-3xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-6 lg:self-start">
+        <div className="space-y-5 rounded-3xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-6 xl:self-start">
           {/* What the buyer sees: a hosted payment sheet */}
           <div className="overflow-hidden rounded-2xl bg-white text-[#16133B]">
             <AguayoBand height={14} id="sheet-band" />
             <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-display text-lg font-semibold">{merchantName || shortAddress(merchant)}</span>
+                  <span className={`font-display text-lg font-semibold transition-opacity ${profileLoaded ? "opacity-100" : "opacity-0"}`}>
+                    {merchantName || shortAddress(merchant)}
+                  </span>
                   {merchantVerified ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#19A974]/12 px-2 py-0.5 text-[11px] font-semibold text-[#0F7A52]">
                       <ShieldCheck className="h-3 w-3" />
                       {lang === "es" ? "Verificado" : "Verified"}
                     </span>
-                  ) : (
+                  ) : !profileLoaded ? null : (
                     <span className="inline-flex items-center rounded-full bg-[#F26B1D]/12 px-2 py-0.5 text-[11px] font-semibold text-[#A8440C]">
                       {lang === "es" ? "Sin verificar" : "Unverified"}
                     </span>

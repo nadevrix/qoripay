@@ -121,7 +121,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="relative mx-auto h-[540px] w-full max-w-[500px] overflow-hidden sm:overflow-visible" aria-hidden>
+        <div className="relative mx-auto h-[540px] w-full max-w-[500px]" aria-hidden>
           <div className="absolute inset-x-0 top-[38%] -rotate-6 overflow-hidden rounded-xl shadow-lg">
             <AguayoBand height={110} id="hero-band" />
           </div>

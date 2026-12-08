@@ -19,8 +19,8 @@ function Node({ title, sub, highlight = false }: { title: string; sub: string; h
 
 function Arrow({ label }: { label: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 text-white/50 lg:flex-col lg:gap-1" aria-hidden>
-      <svg width="40" height="12" viewBox="0 0 40 12" className="rotate-90 lg:rotate-0">
+    <div className="flex items-center justify-center gap-2 text-white/50 xl:flex-col xl:gap-1" aria-hidden>
+      <svg width="40" height="12" viewBox="0 0 40 12" className="rotate-90 xl:rotate-0">
         <path d="M0 6 H34 M28 1 L35 6 L28 11" stroke="currentColor" strokeWidth="1.6" fill="none" />
       </svg>
       <span className="text-[11px]">{label}</span>
@@ -55,31 +55,34 @@ export default function DocsPage() {
         className="overflow-hidden rounded-3xl border border-white/10 bg-[#1A1645]"
       >
         <AguayoBand height={12} id="docs-band" />
-        <div className="grid items-center gap-4 p-6 sm:p-8 lg:grid-cols-[1fr_auto_1fr_auto_1.2fr_auto_1fr]">
-          <Node title={lang === "es" ? "Comprador" : "Buyer"} sub={lang === "es" ? "Wallet · firma EIP-3009" : "Wallet · EIP-3009 signature"} />
-          <Arrow label={lang === "es" ? "firma" : "signs"} />
-          <Node title="Relayer" sub="/api/relay · tx legacy" />
-          <Arrow label={lang === "es" ? "paga gas" : "pays gas"} />
-          <Node
-            title="QoriPayEscrow"
-            sub={lang === "es" ? "Aevum 44005 · Shanghai EVM" : "Aevum 44005 · Shanghai EVM"}
-            highlight
-          />
-          <Arrow label="tUSD8" />
-          <div className="grid gap-2">
+        {/* Two rows so the diagram fits next to the sidebar: the call path, then the three outcomes. */}
+        <div className="space-y-4 p-6 sm:p-8">
+          <div className="grid items-center gap-4 xl:grid-cols-[1fr_auto_1fr_auto_1.2fr]">
+            <Node title={lang === "es" ? "Comprador" : "Buyer"} sub={lang === "es" ? "Wallet · firma EIP-3009" : "Wallet · EIP-3009 signature"} />
+            <Arrow label={lang === "es" ? "firma" : "signs"} />
+            <Node title="Relayer" sub="/api/relay · tx legacy" />
+            <Arrow label={lang === "es" ? "paga gas" : "pays gas"} />
+            <Node title="QoriPayEscrow" sub="Aevum 44005 · Shanghai EVM" highlight />
+          </div>
+          <div className="flex justify-center xl:justify-end xl:pr-[12%]">
+            <svg width="12" height="28" viewBox="0 0 12 28" className="text-white/50" aria-hidden>
+              <path d="M6 0 V22 M1 17 L6 23 L11 17" stroke="currentColor" strokeWidth="1.6" fill="none" />
+            </svg>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
             <Outcome color="#19A974" title={lang === "es" ? "Comercio" : "Merchant"} value="99,5 %" />
             <Outcome color="#F2B705" title={lang === "es" ? "Tarifa" : "Fee"} value="0,5 %" />
             <Outcome color="#E0337A" title={lang === "es" ? "Devolución" : "Refund"} value="100 %" />
           </div>
         </div>
-        <div className="grid gap-4 border-t border-white/10 p-6 sm:grid-cols-3 sm:p-8">
+        <div className="grid gap-4 border-t border-white/10 p-6 sm:p-8 xl:grid-cols-3">
           {[
             { m: "POST", p: "/api/v1/orders", d: lang === "es" ? "Cotiza en Bs y crea el link de pago" : "Quote in Bs and create the payment link" },
             { m: "GET", p: "/api/v1/payments/:id", d: lang === "es" ? "Lee el estado del pago on-chain" : "Read payment status on-chain" },
             { m: "GET", p: "/api/v1/rates", d: lang === "es" ? "Tasa Bs / tUSD8 y tarifa del contrato" : "Bs / tUSD8 rate and contract fee" },
           ].map((e) => (
             <div key={e.p}>
-              <div className="font-hash text-[13px] text-white">
+              <div className="font-hash break-all text-[13px] text-white">
                 <span className="text-[#FFD25E]">{e.m}</span> {e.p}
               </div>
               <p className="mt-1 text-sm text-white/60">{e.d}</p>
@@ -88,7 +91,7 @@ export default function DocsPage() {
         </div>
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <div className="space-y-3 rounded-2xl border border-white/10 bg-[#1A1645] p-6">
           <div className="font-mono-tech text-xs font-semibold text-emerald-400">
             {lang === "es" ? "On-chain en Aevum" : "On-chain on Aevum"}
@@ -155,7 +158,7 @@ export default function DocsPage() {
         <h2 className="font-display text-xl font-medium text-white">
           {lang === "es" ? "Reglas de QDay Aevum que cumple" : "QDay Aevum constraints it follows"}
         </h2>
-        <div className="grid gap-3 text-sm sm:grid-cols-2">
+        <div className="grid gap-3 text-sm xl:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-[#110E2E] p-4">
             <div className="font-semibold text-white">Shanghai EVM (evm_version = &quot;shanghai&quot;)</div>
             <p className="mt-1 text-white/60">

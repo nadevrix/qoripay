@@ -363,8 +363,8 @@ export default function RampPage() {
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-5 rounded-3xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-7">
+      <div className="grid gap-6 xl:grid-cols-12">
+        <div className="space-y-5 rounded-3xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-7">
           <div>
             <label className="font-mono-tech mb-2 block text-[11px] text-white/50">
               {t.swap.corridor}
@@ -591,21 +591,33 @@ export default function RampPage() {
         </div>
 
         {/* Right visual panel: what happens to the money, drawn instead of explained */}
-        <div className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#1A1645] lg:col-span-5">
+        <div className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#1A1645] xl:col-span-5">
           <AguayoBand height={16} id="ramp-band" />
-          <div className="relative flex h-56 items-center justify-center" aria-hidden>
-            <svg width="90" height="40" viewBox="0 0 90 40" className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[#FFD25E]">
-              <path d="M4 20 H80 M68 8 L82 20 L68 32" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" strokeDasharray="6 6" transform={direction === 0 ? "" : "rotate(180 45 20)"} />
-            </svg>
-            <div className={`absolute transition-all duration-500 ${direction === 0 ? "left-8 top-10 z-10" : "right-8 top-16"}`}>
-              <Tusd8Coin size={110} />
+          {/* Money flow: what you lock on the left, what the other side gets on the right */}
+          <div
+            className={`flex items-center justify-center gap-3 px-6 py-10 ${direction === 0 ? "flex-row" : "flex-row-reverse"}`}
+            aria-hidden
+          >
+            <div className="shrink-0">
+              <Tusd8Coin size={96} />
             </div>
-            <div
-              className={`absolute transition-all duration-500 ${
-                direction === 0 ? "right-6 top-20 rotate-[6deg]" : "left-6 top-8 z-10 -rotate-[6deg]"
-              }`}
-            >
-              <BsNote width={190} amount={quote.bobCents ? (Number(quote.bobCents) / 100).toFixed(2).replace(".", ",") : "0,00"} />
+            <svg width="56" height="24" viewBox="0 0 56 24" className="shrink-0 text-[#FFD25E]">
+              <path
+                d="M2 12 H48 M40 4 L50 12 L40 20"
+                stroke="currentColor"
+                strokeWidth="3"
+                fill="none"
+                strokeLinecap="round"
+                strokeDasharray="5 5"
+                transform={direction === 0 ? "" : "rotate(180 28 12)"}
+              />
+            </svg>
+            <div className="min-w-0 max-w-[190px] shrink rotate-[4deg]">
+              <BsNote
+                className="h-auto w-full"
+                width={190}
+                amount={quote.bobCents ? (Number(quote.bobCents) / 100).toFixed(2).replace(".", ",") : "0,00"}
+              />
             </div>
           </div>
           <ol className="mt-auto space-y-4 border-t border-white/10 p-6">

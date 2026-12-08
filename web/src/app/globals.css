@@ -32,6 +32,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Grid items default to min-width:auto, so long content (code, addresses) can blow a column
+     past its track and push the layout off-screen. Let tracks decide the width instead. */
+  .grid > * {
+    min-width: 0;
+  }
+
   :focus-visible {
     outline: 2px solid var(--qori);
     outline-offset: 2px;

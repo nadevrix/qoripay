@@ -314,8 +314,8 @@ export default function OrderDetailPage() {
         {lang === "es" ? "Todas las órdenes" : "All orders"}
       </Link>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 rounded-3xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-7 lg:self-start">
+      <div className="grid gap-6 xl:grid-cols-12">
+        <div className="space-y-6 rounded-3xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-7 xl:self-start">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="text-sm text-white/55">
@@ -475,7 +475,7 @@ export default function OrderDetailPage() {
           )}
         </div>
 
-        <div className="space-y-4 rounded-3xl border border-white/10 bg-[#1A1645] p-6 lg:col-span-5 lg:self-start">
+        <div className="space-y-4 rounded-3xl border border-white/10 bg-[#1A1645] p-6 xl:col-span-5 xl:self-start">
           <div className="overflow-hidden rounded-2xl bg-white text-[#16133B]">
             <AguayoBand height={12} id="receipt-band" />
             <div className="p-5 text-center">

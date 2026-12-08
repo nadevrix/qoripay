@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isLanding) {
     return (
-      <div className="min-h-screen bg-[#F3F5F4] text-[#16133B]">
+      <div className="min-h-screen overflow-x-clip bg-[#F3F5F4] text-[#16133B]">
         <Navbar />
         <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">{children}</main>
         <Footer />
