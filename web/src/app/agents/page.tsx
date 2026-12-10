@@ -65,6 +65,13 @@ const REASONS: Record<BlockReason, { es: string; en: string }> = {
   ZeroAmount: { es: "Ingresa un monto mayor a 0.", en: "Enter an amount above 0." },
 };
 
+/** Demo names that are descriptions rather than proper names, shown in the current language. */
+const LOCALIZED: Record<string, { es: string; en: string }> = {
+  [DEMO_AGENT.address.toLowerCase()]: { es: "Bot de pagos a proveedores", en: "Supplier payout bot" },
+  [OUTSIDER.address.toLowerCase()]: { es: "Cuenta desconocida", en: "Unknown account" },
+};
+const show = (addr: string, fallback: string, lang: "es" | "en") => LOCALIZED[addr.toLowerCase()]?.[lang] ?? fallback;
+
 const labelFor = (addr: string) =>
   [...SUPPLIERS, OUTSIDER, DEMO_AGENT].find((p) => p.address.toLowerCase() === addr.toLowerCase())?.label ??
   shortAddress(addr);
@@ -552,7 +559,7 @@ function MandateCard({
             <AgentGlyph size={40} />
           </div>
           <div>
-            <div className="font-display text-base font-semibold text-white">{m.agentLabel}</div>
+            <div className="font-display text-base font-semibold text-white">{show(m.agent, m.agentLabel, lang)}</div>
             <div className="font-hash text-xs text-white/45">{shortAddress(m.agent)}</div>
           </div>
           <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusChip.cls}`}>
@@ -594,7 +601,7 @@ function MandateCard({
           {m.payees.map((p) => (
             <span key={p.address} className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-white/75">
               <ShieldCheck className="h-3 w-3 text-[#7FE0B5]" />
-              {p.label}
+              {show(p.address, p.label, lang)}
             </span>
           ))}
         </div>
@@ -612,7 +619,7 @@ function MandateCard({
           >
             {options.map((p) => (
               <option key={p.address} value={p.address}>
-                {p.label}
+                {show(p.address, p.label, lang)}
               </option>
             ))}
           </select>
@@ -654,11 +661,11 @@ function MandateCard({
               <div className="font-semibold text-white">
                 {last.ok
                   ? es
-                    ? `Pagado ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 a ${last.payeeLabel}`
-                    : `Paid ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 to ${last.payeeLabel}`
+                    ? `Pagado ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 a ${show(last.payee, last.payeeLabel, lang)}`
+                    : `Paid ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 to ${show(last.payee, last.payeeLabel, lang)}`
                   : es
-                    ? `Bloqueado: ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 a ${last.payeeLabel}`
-                    : `Blocked: ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 to ${last.payeeLabel}`}
+                    ? `Bloqueado: ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 a ${show(last.payee, last.payeeLabel, lang)}`
+                    : `Blocked: ${formatTokenAmount(BigInt(last.amountRaw))} tUSD8 to ${show(last.payee, last.payeeLabel, lang)}`}
               </div>
               <div className="mt-0.5">
                 {last.ok
@@ -679,7 +686,7 @@ function MandateCard({
               <li key={a.id} className="flex items-center justify-between gap-3 text-xs text-white/60">
                 <span className="flex items-center gap-2">
                   {a.ok ? <Check className="h-3.5 w-3.5 text-[#7FE0B5]" /> : <Ban className="h-3.5 w-3.5 text-[#FF9CC2]" />}
-                  {a.payeeLabel}
+                  {show(a.payee, a.payeeLabel, lang)}
                   {!a.ok && a.reason && <span className="text-white/40">· {REASONS[a.reason][lang]}</span>}
                 </span>
                 <span className="tabular">{formatTokenAmount(BigInt(a.amountRaw))}</span>
