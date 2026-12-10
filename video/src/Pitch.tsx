@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Audio,
   Img,
+  OffthreadVideo,
   Sequence,
   interpolate,
   spring,
@@ -12,7 +13,7 @@ import {
 } from "remotion";
 import durations from "./durations.json";
 import timings from "../public/audio/timings.json";
-import { AgentGlyph, AguayoBand, BsNote, QoriMark, QrGlyph, Tusd8Coin, VaultGlyph } from "../../web/src/components/visuals";
+import { AguayoBand, BsNote, QoriMark, Tusd8Coin } from "../../web/src/components/visuals";
 import { C, display, sans } from "./theme";
 
 const FPS = 30;
@@ -22,8 +23,18 @@ const OUTRO_HOLD = 75;
 
 type SceneKey = keyof typeof durations.durations;
 const ORDER = durations.order as SceneKey[];
-const sceneFrames = (k: SceneKey) =>
-  Math.ceil(durations.durations[k] * FPS) + LEAD + TAIL + (k === "cta" ? OUTRO_HOLD : 0);
+// Real screen recordings of the live app (video/record/record.js), synced to the narration.
+const CLIPS: Partial<Record<SceneKey, { file: string; seconds: number; url: string; origin: string; zoom: number }>> = {
+  demoLink: { file: "rec/checkout.mp4", seconds: 12.4, url: "qoripay-ten.vercel.app/checkout", origin: "62% 28%", zoom: 1.28 },
+  demoEscrow: { file: "rec/escrow.mp4", seconds: 14.26, url: "qoripay-ten.vercel.app/orders", origin: "50% 22%", zoom: 1.3 },
+  demoAgents: { file: "rec/agents.mp4", seconds: 13.9, url: "qoripay-ten.vercel.app/agents", origin: "52% 30%", zoom: 1.32 },
+};
+
+const sceneFrames = (k: SceneKey) => {
+  const voice = Math.ceil(durations.durations[k] * FPS) + LEAD + TAIL + (k === "cta" ? OUTRO_HOLD : 0);
+  const clip = CLIPS[k] ? Math.floor(CLIPS[k]!.seconds * FPS) : 0;
+  return Math.max(voice, clip);
+};
 
 const STARTS: Record<string, number> = {};
 let acc = 0;
@@ -148,59 +159,6 @@ const Captions: React.FC<{ scene: SceneKey; light?: boolean }> = ({ scene, light
 // Shared visuals
 // ---------------------------------------------------------------------------
 
-const Phone: React.FC<{ paid: number; amount: string; scale?: number }> = ({ paid, amount, scale = 1 }) => (
-  <div
-    style={{
-      width: 360 * scale,
-      borderRadius: 52 * scale,
-      border: `${14 * scale}px solid ${C.noche}`,
-      background: "white",
-      overflow: "hidden",
-      boxShadow: "0 40px 80px -30px rgba(22,19,59,0.55)",
-    }}
-  >
-    <AguayoBand height={26 * scale} id="phone" />
-    <div style={{ padding: 28 * scale, textAlign: "center", color: C.noche }}>
-      <div style={{ fontWeight: 600, fontSize: 24 * scale }}>Café Illimani</div>
-      <div style={{ margin: `${20 * scale}px auto`, width: "fit-content", padding: 10 * scale, border: "1px solid rgba(22,19,59,0.12)", borderRadius: 20 * scale }}>
-        <QrGlyph size={210 * scale} seed={7} />
-      </div>
-      <div style={{ fontFamily: display, fontWeight: 700, fontSize: 44 * scale }}>Bs {amount}</div>
-      <div style={{ fontSize: 20 * scale, opacity: 0.6, marginTop: 4 }}>≈ 20,00 tUSD8</div>
-      <div
-        style={{
-          margin: `${18 * scale}px auto 0`,
-          width: "fit-content",
-          padding: `${8 * scale}px ${18 * scale}px`,
-          borderRadius: 999,
-          background: C.green,
-          color: "white",
-          fontWeight: 700,
-          fontSize: 20 * scale,
-          opacity: paid,
-          transform: `scale(${0.6 + paid * 0.4})`,
-        }}
-      >
-        ✓ Paid
-      </div>
-    </div>
-  </div>
-);
-
-const Meter: React.FC<{ label: string; value: number; max: number; color: string }> = ({ label, value, max, color }) => (
-  <div style={{ marginTop: 26 }}>
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "rgba(255,255,255,0.65)" }}>
-      <span>{label}</span>
-      <span style={{ color: "white", fontVariantNumeric: "tabular-nums" }}>
-        {value.toFixed(2)} <span style={{ opacity: 0.5 }}>/ {max.toFixed(2)}</span>
-      </span>
-    </div>
-    <div style={{ marginTop: 10, height: 14, borderRadius: 99, background: "rgba(255,255,255,0.1)" }}>
-      <div style={{ width: `${(value / max) * 100}%`, height: "100%", borderRadius: 99, background: color }} />
-    </div>
-  </div>
-);
-
 // ---------------------------------------------------------------------------
 // Scenes
 // ---------------------------------------------------------------------------
@@ -315,280 +273,140 @@ const Reveal: React.FC = () => {
   );
 };
 
-const PaymentLink: React.FC = () => {
+/** A real recording of the live app inside a browser frame, with a slow push-in toward the action. */
+const DemoClip: React.FC<{ k: SceneKey }> = ({ k }) => {
   const frame = useCurrentFrame();
-  const typed = "POST /api/v1/orders";
-  const chars = Math.floor(interpolate(frame, [10, 40], [0, typed.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
-  const amount = interpolate(frame, [40, 80], [0, 139.2], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const coinDrop = spring({ frame: frame - 120, fps: FPS, config: { damping: 9 } });
-  const paid = spring({ frame: frame - 140, fps: FPS, config: { damping: 12 } });
-  const split = spring({ frame: frame - 165, fps: FPS, config: { damping: 18 } });
+  const clip = CLIPS[k]!;
+  const total = Math.floor(clip.seconds * FPS);
+  const zoom = interpolate(frame, [12, total * 0.55], [1, clip.zoom], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: (t) => 1 - Math.pow(1 - t, 3),
+  });
+  const enter = useSpring(0, 16);
   return (
-    <AbsoluteFill style={{ padding: "110px 140px", flexDirection: "row", alignItems: "center", gap: 90 }}>
-      <div style={{ flex: 1 }}>
-        <Headline color={C.noche} size={78}>
-          One call.
-          <br />
-          One link.
-        </Headline>
-        <Pop delay={8}>
-          <div
-            style={{
-              marginTop: 50,
-              padding: 34,
-              borderRadius: 28,
-              background: C.noche,
-              color: "white",
-              fontFamily: "monospace",
-              fontSize: 34,
-              minHeight: 50,
-            }}
-          >
-            <span style={{ color: C.qoriSoft }}>{typed.slice(0, Math.min(chars, 4))}</span>
-            {typed.slice(4, chars)}
-            <span style={{ opacity: frame % 30 < 15 ? 1 : 0 }}>▍</span>
-          </div>
-        </Pop>
-        <div style={{ marginTop: 40, opacity: split }}>
-          {[
-            { k: "Merchant", v: "99.5%", c: C.green, w: 99.5 },
-            { k: "Fee", v: "0.5%", c: C.qori, w: 6 },
-          ].map((r) => (
-            <div key={r.k} style={{ marginTop: 18 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: C.noche }}>
-                <span>{r.k}</span>
-                <b>{r.v}</b>
-              </div>
-              <div style={{ marginTop: 8, height: 16, borderRadius: 99, background: "rgba(22,19,59,0.08)" }}>
-                <div style={{ width: `${r.w * split}%`, height: "100%", borderRadius: 99, background: r.c }} />
-              </div>
-            </div>
-          ))}
-          <div style={{ marginTop: 18, fontSize: 26, color: "rgba(22,19,59,0.55)" }}>Split atomically, in the same transaction.</div>
-        </div>
-      </div>
-      <div style={{ position: "relative" }}>
-        <Pop delay={30} from={80}>
-          <Phone paid={paid} amount={amount.toFixed(2).replace(".", ",")} />
-        </Pop>
-        <div
-          style={{
-            position: "absolute",
-            right: -120,
-            bottom: interpolate(coinDrop, [0, 1], [900, -40]),
-            transform: `rotate(${interpolate(coinDrop, [0, 1], [-50, 0])}deg)`,
-            opacity: frame > 118 ? 1 : 0,
-          }}
-        >
-          <Tusd8Coin size={150} />
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-const Escrow: React.FC = () => {
-  const frame = useCurrentFrame();
-  const steps = ["Locked", "Bs receipt", "Settled"];
-  const fill = (i: number) => interpolate(frame, [30 + i * 40, 60 + i * 40], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const refund = spring({ frame: frame - 200, fps: FPS, config: { damping: 14 } });
-  const coinIn = interpolate(frame, [10, 40], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return (
-    <AbsoluteFill style={{ padding: "110px 140px", gap: 50 }}>
-      <Headline size={78}>Reversible escrow.</Headline>
-      <div style={{ display: "flex", alignItems: "center", gap: 60 }}>
-        <div style={{ position: "relative", width: 260, height: 260 }}>
-          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "white", borderRadius: 48 }}>
-            <VaultGlyph size={200} />
-          </div>
-          <div style={{ position: "absolute", left: interpolate(coinIn, [0, 1], [-500, 70]), top: -40, opacity: coinIn }}>
-            <Tusd8Coin size={120} />
-          </div>
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 22 }}>
-            {steps.map((s, i) => (
-              <div key={s}>
-                <div style={{ height: 18, borderRadius: 99, background: "rgba(255,255,255,0.12)" }}>
-                  <div style={{ width: `${fill(i) * 100}%`, height: "100%", borderRadius: 99, background: i === 2 ? C.green : C.qori }} />
-                </div>
-                <div style={{ marginTop: 16, fontSize: 36, fontWeight: 600, color: fill(i) > 0.5 ? "white" : "rgba(255,255,255,0.4)" }}>
-                  {i + 1} · {s}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div style={{ marginTop: 40, fontSize: 32, color: "rgba(255,255,255,0.65)" }}>Funds sit in the contract. Never with us.</div>
-        </div>
+    <AbsoluteFill style={{ alignItems: "center", paddingTop: 54 }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
+        <AguayoBand height={14} id={`band-${k}`} />
       </div>
       <div
         style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 30,
-          padding: "30px 40px",
-          borderRadius: 32,
-          background: "rgba(224,51,122,0.14)",
-          opacity: refund,
-          transform: `translateY(${(1 - refund) * 40}px)`,
+          width: 1640,
+          borderRadius: 26,
+          overflow: "hidden",
+          background: C.deep,
+          boxShadow: "0 50px 100px -40px rgba(0,0,0,0.8)",
+          border: "2px solid rgba(255,255,255,0.08)",
+          opacity: enter,
+          transform: `translateY(${(1 - enter) * 60}px)`,
         }}
       >
-        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke={C.magenta} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12a9 9 0 1 0 3-6.7" />
-          <path d="M3 3v6h6" />
-        </svg>
-        <div>
-          <div style={{ fontFamily: display, fontWeight: 700, fontSize: 46, color: "white" }}>Expired? 100% back. 0% fee.</div>
-          <div style={{ fontSize: 30, color: "rgba(255,255,255,0.65)", marginTop: 6 }}>Refunds work even while the contract is paused.</div>
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-const Agents: React.FC = () => {
-  const frame = useCurrentFrame();
-  const rows = [
-    { at: 70, ok: true, who: "Molinos Andinos", amt: 15, why: "" },
-    { at: 105, ok: true, who: "Lácteos Illimani", amt: 15, why: "" },
-    { at: 150, ok: false, who: "Molinos Andinos", amt: 25, why: "Above per-payment cap" },
-    { at: 190, ok: false, who: "Unknown account", amt: 5, why: "Not on the allowlist" },
-  ];
-  const revokeAt = 262;
-  const revoked = frame >= revokeAt;
-  const spent = rows.filter((r) => r.ok && frame >= r.at).reduce((a, r) => a + r.amt, 0);
-  const budget = revoked ? 0 : 120 - spent;
-  const press = spring({ frame: frame - (revokeAt - 8), fps: FPS, config: { damping: 10 } });
-  return (
-    <AbsoluteFill style={{ padding: "100px 140px", flexDirection: "row", gap: 80 }}>
-      <div style={{ width: 640 }}>
-        <Pop>
-          <div style={{ width: 170, height: 170, borderRadius: 40, background: "white", display: "grid", placeItems: "center" }}>
-            <AgentGlyph size={140} />
-          </div>
-        </Pop>
-        <div style={{ height: 40 }} />
-        <Headline size={60}>
-          Agents that pay
-          <br />
-          within your limits.
-        </Headline>
-        <Pop delay={30}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 40 }}>
-            {["20 per payment", "50 per day", "2 suppliers", "7-day expiry"].map((c) => (
-              <span key={c} style={{ padding: "12px 22px", borderRadius: 99, border: "2px solid rgba(255,255,255,0.2)", color: "white", fontSize: 28 }}>
-                {c}
-              </span>
-            ))}
-          </div>
-        </Pop>
-      </div>
-      <Pop delay={20} style={{ flex: 1 }}>
-        <div style={{ padding: 44, borderRadius: 40, background: C.card }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ fontFamily: display, fontWeight: 700, fontSize: 38, color: "white" }}>Supplier bot</div>
-            <span
-              style={{
-                padding: "8px 18px",
-                borderRadius: 99,
-                fontWeight: 700,
-                fontSize: 24,
-                background: revoked ? "rgba(224,51,122,0.2)" : "rgba(25,169,116,0.2)",
-                color: revoked ? "#FF9CC2" : C.greenSoft,
-              }}
-            >
-              {revoked ? "Revoked" : "Active"}
-            </span>
-          </div>
-          <Meter label="Spent today" value={revoked ? spent : spent} max={50} color={C.qori} />
-          <Meter label="Budget left" value={budget} max={120} color={C.green} />
-          <div style={{ marginTop: 30, display: "grid", gap: 14 }}>
-            {rows.map((r) => {
-              const s = spring({ frame: frame - r.at, fps: FPS, config: { damping: 14 } });
-              if (frame < r.at) return null;
-              return (
-                <div
-                  key={r.at}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "18px 24px",
-                    borderRadius: 20,
-                    fontSize: 28,
-                    background: r.ok ? "rgba(25,169,116,0.14)" : "rgba(224,51,122,0.16)",
-                    color: r.ok ? "#BDF3DA" : "#FFC4DA",
-                    opacity: s,
-                    transform: `translateX(${(1 - s) * 60}px)`,
-                  }}
-                >
-                  <span>
-                    {r.ok ? "✓" : "⛔"} {r.who}
-                    {!r.ok && <span style={{ opacity: 0.75 }}> · {r.why}</span>}
-                  </span>
-                  <b style={{ fontVariantNumeric: "tabular-nums" }}>{r.amt.toFixed(2)}</b>
-                </div>
-              );
-            })}
-          </div>
+        <div style={{ height: 50, display: "flex", alignItems: "center", gap: 10, padding: "0 20px", background: "#1B1745" }}>
+          {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+            <span key={c} style={{ width: 13, height: 13, borderRadius: 99, background: c }} />
+          ))}
           <div
             style={{
-              marginTop: 30,
-              textAlign: "center",
-              padding: "20px 0",
-              borderRadius: 20,
-              border: "3px solid rgba(224,51,122,0.6)",
-              color: "#FFC4DA",
-              fontWeight: 700,
-              fontSize: 30,
-              transform: `scale(${frame > revokeAt - 8 && frame < revokeAt + 6 ? 0.94 : 1})`,
-              background: revoked ? "rgba(224,51,122,0.25)" : "transparent",
-              opacity: interpolate(press, [0, 1], [0.6, 1]),
+              marginLeft: 18,
+              flex: 1,
+              height: 30,
+              borderRadius: 10,
+              background: "rgba(255,255,255,0.07)",
+              color: "rgba(255,255,255,0.75)",
+              fontSize: 17,
+              display: "flex",
+              alignItems: "center",
+              paddingLeft: 14,
             }}
           >
-            {revoked ? "Revoked · 90.00 tUSD8 returned" : "Revoke now"}
+            🔒 {clip.url}
           </div>
+          <span
+            style={{
+              marginLeft: 12,
+              padding: "5px 12px",
+              borderRadius: 99,
+              fontSize: 15,
+              fontWeight: 700,
+              background: "rgba(224,51,122,0.9)",
+              color: "white",
+            }}
+          >
+            ● Live demo
+          </span>
         </div>
-      </Pop>
+        <div style={{ width: 1640, height: 922, overflow: "hidden" }}>
+          <OffthreadVideo
+            src={staticFile(clip.file)}
+            muted
+            style={{ width: 1640, height: 922, transform: `scale(${zoom})`, transformOrigin: clip.origin }}
+          />
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-const Tech: React.FC = () => {
+const wordAt = (scene: string, word: string) =>
+  ((timings as Record<string, Word[]>)[scene].find((w) => w.text === word)?.start ?? 0) * FPS + LEAD;
+
+/** Real outputs captured from the Aevum testnet fork (chain 440050) with the official tUSD8 contract. */
+const OnChain: React.FC = () => {
   const frame = useCurrentFrame();
-  const tiles = [
-    { big: "Shanghai EVM", small: "Built for Aevum, opcode-checked" },
-    { big: "EIP-3009", small: "Gasless, intent-bound nonces" },
-    { big: "22 tests", small: "Every limit + 2 attack cases" },
-    { big: "Open source", small: "MIT · CI on every push" },
+  const tGas = wordAt("onchain", "gasless");
+  const tRej = wordAt("onchain", "rejects");
+  const tTests = wordAt("onchain", "twenty-two");
+  type L = { at: number; text: string; tone?: "cmd" | "ok" | "err" | "dim" };
+  const lines: L[] = [
+    { at: tGas - 30, text: "$ node sdk/examples/e2e-fork-checkout.mjs", tone: "cmd" },
+    { at: tGas - 18, text: "  POST /api/v1/orders  → orderId 0xaa84…819e · 10.000000 tUSD8", tone: "dim" },
+    { at: tGas - 6, text: "  buyer signs EIP-3009 off-chain (0 gas) → /api/relay", tone: "dim" },
+    { at: tGas + 6, text: "  tx 0xb40cb9d1…f9e4 · block 5327101 · status 1 (success)", tone: "ok" },
+    { at: tGas + 18, text: "  PASS settled on-chain · merchant 9.95 · fee 0.05 tUSD8", tone: "ok" },
+    { at: tRej - 12, text: "$ cast send agentPay(mandate, supplier, 15 tUSD8)", tone: "cmd" },
+    { at: tRej - 2, text: "  status 1 (success) · tx 0xa68d298a…698f", tone: "ok" },
+    { at: tRej + 10, text: "$ cast call agentPay(mandate, supplier, 25 tUSD8)", tone: "cmd" },
+    { at: tRej + 20, text: "  revert ExceedsPerPaymentLimit(25000000, 20000000)", tone: "err" },
+    { at: tRej + 32, text: "$ cast call agentPay(mandate, unknown, 5 tUSD8)", tone: "cmd" },
+    { at: tRej + 42, text: "  revert PayeeNotAllowed(0x9aC5…AeF6)", tone: "err" },
+    { at: tTests - 10, text: "$ make test", tone: "cmd" },
+    { at: tTests + 4, text: "  22 tests passed, 0 failed", tone: "ok" },
   ];
-  const lines = [
-    "[PASS] test_AgentPay_RevertsAbovePerPaymentCap()",
-    "[PASS] test_Revoke_RefundsUnspent_EvenWhenPaused()",
-    "[PASS] test_InstantCheckoutGasless_RelayerCannotRedirect()",
-    "Suite result: ok. 22 passed; 0 failed",
-  ];
+  const color = { cmd: "white", ok: C.greenSoft, err: "#FF9CC2", dim: "rgba(255,255,255,0.6)" };
+  const visible = lines.filter((l) => frame >= l.at);
   return (
-    <AbsoluteFill style={{ padding: "100px 140px", gap: 50 }}>
-      <Headline size={76}>Under the hood.</Headline>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24, alignItems: "stretch" }}>
-        {tiles.map((t, i) => (
-          <Pop key={t.big} delay={12 + i * 12} style={{ height: "100%" }}>
-            <div style={{ padding: 34, borderRadius: 30, background: C.card, height: "100%", boxSizing: "border-box" }}>
-              <div style={{ fontFamily: display, fontWeight: 700, fontSize: 40, color: C.qoriSoft }}>{t.big}</div>
-              <div style={{ fontSize: 26, color: "rgba(255,255,255,0.65)", marginTop: 14 }}>{t.small}</div>
-            </div>
-          </Pop>
-        ))}
+    <AbsoluteFill style={{ padding: "70px 140px 0", gap: 30 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+        <Headline size={68}>And it is real.</Headline>
+        <Pop delay={10}>
+          <div style={{ padding: "10px 20px", borderRadius: 99, background: "rgba(242,183,5,0.15)", color: C.qoriSoft, fontSize: 24, fontWeight: 600 }}>
+            Aevum testnet fork · official tUSD8
+          </div>
+        </Pop>
       </div>
-      <Pop delay={60}>
-        <div style={{ padding: 36, borderRadius: 28, background: C.deep, fontFamily: "monospace", fontSize: 28, lineHeight: 1.7 }}>
-          {lines.map((l, i) => (
-            <div key={l} style={{ opacity: frame > 80 + i * 22 ? 1 : 0, color: i === 3 ? C.greenSoft : "rgba(255,255,255,0.85)" }}>
-              <span style={{ color: i === 3 ? C.greenSoft : C.green }}>{l.slice(0, 6)}</span>
-              {l.slice(6)}
+      <Pop delay={6}>
+        <div
+          style={{
+            height: 700,
+            padding: "30px 36px",
+            borderRadius: 26,
+            background: C.deep,
+            border: "2px solid rgba(255,255,255,0.08)",
+            fontFamily: "monospace",
+            fontSize: 27,
+            lineHeight: 1.62,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "flex-end",
+          }}
+        >
+          {visible.map((l) => (
+            <div key={l.text} style={{ color: color[l.tone ?? "dim"], whiteSpace: "pre" }}>
+              {l.text}
             </div>
           ))}
+          <div style={{ color: "white", opacity: frame % 30 < 15 ? 1 : 0 }}>▍</div>
         </div>
       </Pop>
     </AbsoluteFill>
@@ -655,14 +473,16 @@ const Cta: React.FC = () => {
   );
 };
 
+const Demo = (k: SceneKey): React.FC => () => <DemoClip k={k} />;
+
 const SCENES: Record<SceneKey, { Comp: React.FC; bg: string; light: boolean }> = {
   hook: { Comp: Hook, bg: C.noche, light: false },
   problem: { Comp: Problem, bg: C.noche, light: false },
   reveal: { Comp: Reveal, bg: C.salar, light: true },
-  link: { Comp: PaymentLink, bg: C.salar, light: true },
-  escrow: { Comp: Escrow, bg: C.noche, light: false },
-  agents: { Comp: Agents, bg: C.noche, light: false },
-  tech: { Comp: Tech, bg: C.noche, light: false },
+  demoLink: { Comp: Demo("demoLink"), bg: C.noche, light: false },
+  demoEscrow: { Comp: Demo("demoEscrow"), bg: C.noche, light: false },
+  demoAgents: { Comp: Demo("demoAgents"), bg: C.noche, light: false },
+  onchain: { Comp: OnChain, bg: C.noche, light: false },
   cta: { Comp: Cta, bg: C.noche, light: false },
 };
 

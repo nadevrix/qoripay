@@ -10,10 +10,10 @@ SCENES = {
     "hook": "In Bolivia, everything is priced in bolivianos. But dollars are hard to get.",
     "problem": "Accepting a stablecoin today means trusting a desk with your money, or teaching your customers about gas.",
     "reveal": "Meet QoriPay. Charge in bolivianos. Settle in t-U-S-D-8, on QDay Aevum.",
-    "link": "Create a payment link with one A-P-I call. Your customer scans and pays, and the contract splits the merchant's share and the fee, in the same transaction.",
-    "escrow": "Converting between dollars and bolivianos? Funds sit in escrow, never with us. If the bolivianos never arrive, the order expires, and one hundred percent comes back, at zero fee.",
-    "agents": "You can even hand payouts to an agent. Set a budget, a cap per payment, a daily limit, and who it may pay. Anything outside the rules is blocked on-chain. Revoke it in one click.",
-    "tech": "Under the hood: a Shanghai E-V-M contract for Aevum, gasless payments a relayer cannot redirect, and twenty-two tests covering every limit.",
+    "demoLink": "Here it is, live. The merchant creates a payment link priced in bolivianos. The customer sees a verified merchant, pays, and gets a receipt with the merchant's share and the fee.",
+    "demoEscrow": "For conversions, t-U-S-D-8 is locked in escrow. The bolivianos arrive by QR Simple, the receipt is recorded, and the funds are released. If they never arrive, it is refunded in full.",
+    "demoAgents": "Now the agent. We give it a budget and limits. Fifteen goes through. Twenty-five is above the cap: blocked. An unknown account: blocked. One click revokes it, and the next payment fails.",
+    "onchain": "And it is real. On a fork of Aevum testnet, against the official t-U-S-D-8 contract, a gasless payment settles on-chain, the contract itself rejects anything outside the agent's limits, and all twenty-two tests pass.",
     "cta": "QoriPay. Payments for Bolivia, ready for agents. Try the live demo today.",
 }
 
