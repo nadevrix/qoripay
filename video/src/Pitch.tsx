@@ -27,7 +27,7 @@ const ORDER = durations.order as SceneKey[];
 const CLIPS: Partial<Record<SceneKey, { file: string; seconds: number; url: string; origin: string; zoom: number }>> = {
   demoLink: { file: "rec/checkout.mp4", seconds: 12.4, url: "qoripay-ten.vercel.app/checkout", origin: "62% 28%", zoom: 1.28 },
   demoEscrow: { file: "rec/escrow.mp4", seconds: 14.26, url: "qoripay-ten.vercel.app/orders", origin: "50% 22%", zoom: 1.3 },
-  demoAgents: { file: "rec/agents.mp4", seconds: 13.9, url: "qoripay-ten.vercel.app/agents", origin: "52% 30%", zoom: 1.32 },
+  demoAgents: { file: "rec/agents.mp4", seconds: 13.9, url: "qoripay-ten.vercel.app/agents", origin: "62% 8%", zoom: 1.12 },
 };
 
 const sceneFrames = (k: SceneKey) => {

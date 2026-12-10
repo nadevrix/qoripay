@@ -29,9 +29,11 @@ async (page) => {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
     })();`;
 
-  const newClip = async () => {
+  // `scale` > 1 renders a larger viewport and lets the recorder downscale it to 1080p, so dense screens
+  // fit without scrolling while mouse coordinates stay exact (CSS zoom would skew them).
+  const newClip = async (scale = 1) => {
     const ctx = await browser.newContext({
-      viewport: { width: 1920, height: 1080 },
+      viewport: { width: Math.round(1920 * scale), height: Math.round(1080 * scale) },
       recordVideo: { dir: OUT, size: { width: 1920, height: 1080 } },
     });
     await ctx.addInitScript(() => localStorage.setItem("qoripay_lang", "en"));
@@ -81,15 +83,17 @@ async (page) => {
   const want = (n) => !ONLY || ONLY.includes(n);
   const out = {};
 
-  // Warm-up: the first recorded context sometimes captures a broken surface; record and discard one.
-  {
-    const w = await newClip();
+  // Warm-up: the first recording at a given viewport size can capture a broken (grey) surface,
+  // so record and discard one at that size before the real clip.
+  const warm = async (scale = 1) => {
+    const w = await newClip(scale);
     await w.p.goto(BASE + "/", { waitUntil: "networkidle" });
     await w.wait(800);
     const v = w.p.video();
     await w.ctx.close();
     await v.delete();
-  }
+  };
+  await warm();
   // Voice starts 0.27s into each scene; targets below are narration keyword times + that lead.
 
   // demoLink: "creates" 2.1 · "sees" 5.2 · "pays" 6.8 · "receipt" 7.9
@@ -148,10 +152,10 @@ async (page) => {
     await amount.fill("25");
     await c.clickAt(5.0, pay);
     await c.until(6.4);
-    await payee.selectOption({ label: "Cuenta desconocida" });
+    await payee.selectOption({ label: "Unknown account" });
     await amount.fill("5");
     await c.clickAt(7.6, pay);
-    await c.clickAt(9.5, c.p.getByRole("button", { name: /Revoke now/i }));
+    await c.clickAt(9.5, c.p.getByRole("button", { name: /Revoke now/i }).first());
     await c.until(10.1);
     await payee.selectOption({ label: "Molinos Andinos" });
     await c.clickAt(11.1, pay);
