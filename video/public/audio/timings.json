@@ -1,0 +1,843 @@
+{
+ "hook": [
+  {
+   "text": "In",
+   "start": 0.1,
+   "end": 0.288666
+  },
+  {
+   "text": "Bolivia",
+   "start": 0.300458,
+   "end": 0.807541
+  },
+  {
+   "text": "everything",
+   "start": 1.090583,
+   "end": 1.515124
+  },
+  {
+   "text": "is",
+   "start": 1.526875,
+   "end": 1.633
+  },
+  {
+   "text": "priced",
+   "start": 1.644791,
+   "end": 1.998582
+  },
+  {
+   "text": "in",
+   "start": 2.010375,
+   "end": 2.081125
+  },
+  {
+   "text": "bolivianos",
+   "start": 2.092916,
+   "end": 2.753291
+  },
+  {
+   "text": "But",
+   "start": 3.092458,
+   "end": 3.292916
+  },
+  {
+   "text": "dollars",
+   "start": 3.304708,
+   "end": 3.658499
+  },
+  {
+   "text": "are",
+   "start": 3.670291,
+   "end": 3.752832
+  },
+  {
+   "text": "hard",
+   "start": 3.764625,
+   "end": 4.035833
+  },
+  {
+   "text": "to",
+   "start": 4.047625,
+   "end": 4.106583
+  },
+  {
+   "text": "get",
+   "start": 4.118416,
+   "end": 4.377832
+  }
+ ],
+ "problem": [
+  {
+   "text": "Accepting",
+   "start": 0.1,
+   "end": 0.595291
+  },
+  {
+   "text": "a",
+   "start": 0.607083,
+   "end": 0.6542489
+  },
+  {
+   "text": "stablecoin",
+   "start": 0.666041,
+   "end": 1.314624
+  },
+  {
+   "text": "today",
+   "start": 1.326416,
+   "end": 1.703791
+  },
+  {
+   "text": "means",
+   "start": 1.750958,
+   "end": 1.974999
+  },
+  {
+   "text": "trusting",
+   "start": 1.986791,
+   "end": 2.411332
+  },
+  {
+   "text": "a",
+   "start": 2.423125,
+   "end": 2.493875
+  },
+  {
+   "text": "desk",
+   "start": 2.505666,
+   "end": 2.765082
+  },
+  {
+   "text": "with",
+   "start": 2.776875,
+   "end": 2.883
+  },
+  {
+   "text": "your",
+   "start": 2.894791,
+   "end": 2.977332
+  },
+  {
+   "text": "money",
+   "start": 2.989166,
+   "end": 3.307582
+  },
+  {
+   "text": "or",
+   "start": 3.602375,
+   "end": 3.696708
+  },
+  {
+   "text": "teaching",
+   "start": 3.7085,
+   "end": 4.003291
+  },
+  {
+   "text": "your",
+   "start": 4.015083,
+   "end": 4.121208
+  },
+  {
+   "text": "customers",
+   "start": 4.133,
+   "end": 4.628291
+  },
+  {
+   "text": "about",
+   "start": 4.640083,
+   "end": 4.899499
+  },
+  {
+   "text": "gas",
+   "start": 4.911333,
+   "end": 5.406624
+  }
+ ],
+ "reveal": [
+  {
+   "text": "Meet",
+   "start": 0.1,
+   "end": 0.347625
+  },
+  {
+   "text": "QoriPay",
+   "start": 0.359416,
+   "end": 0.890082
+  },
+  {
+   "text": "Charge",
+   "start": 1.22925,
+   "end": 1.630208
+  },
+  {
+   "text": "in",
+   "start": 1.642,
+   "end": 1.71275
+  },
+  {
+   "text": "bolivianos",
+   "start": 1.724541,
+   "end": 2.373124
+  },
+  {
+   "text": "Settle",
+   "start": 2.715083,
+   "end": 3.092458
+  },
+  {
+   "text": "in",
+   "start": 3.10425,
+   "end": 3.198583
+  },
+  {
+   "text": "t-U-S-D-8",
+   "start": 3.210375,
+   "end": 5.274041
+  },
+  {
+   "text": "on",
+   "start": 5.616041,
+   "end": 5.710374
+  },
+  {
+   "text": "QDay",
+   "start": 5.722166,
+   "end": 6.052374
+  },
+  {
+   "text": "Aevum",
+   "start": 6.075958,
+   "end": 6.382541
+  }
+ ],
+ "link": [
+  {
+   "text": "Create",
+   "start": 0.1,
+   "end": 0.442
+  },
+  {
+   "text": "a",
+   "start": 0.453791,
+   "end": 0.489166
+  },
+  {
+   "text": "payment",
+   "start": 0.500958,
+   "end": 0.807541
+  },
+  {
+   "text": "link",
+   "start": 0.819333,
+   "end": 0.984416
+  },
+  {
+   "text": "with",
+   "start": 0.996208,
+   "end": 1.102333
+  },
+  {
+   "text": "one",
+   "start": 1.114166,
+   "end": 1.314624
+  },
+  {
+   "text": "A-P-I",
+   "start": 1.326416,
+   "end": 1.727374
+  },
+  {
+   "text": "call",
+   "start": 1.739166,
+   "end": 2.033957
+  },
+  {
+   "text": "Your",
+   "start": 2.373125,
+   "end": 2.561791
+  },
+  {
+   "text": "customer",
+   "start": 2.573583,
+   "end": 2.950958
+  },
+  {
+   "text": "scans",
+   "start": 2.96275,
+   "end": 3.340125
+  },
+  {
+   "text": "and",
+   "start": 3.351875,
+   "end": 3.434416
+  },
+  {
+   "text": "pays",
+   "start": 3.446208,
+   "end": 3.894333
+  },
+  {
+   "text": "and",
+   "start": 4.083,
+   "end": 4.189125
+  },
+  {
+   "text": "the",
+   "start": 4.200958,
+   "end": 4.271708
+  },
+  {
+   "text": "contract",
+   "start": 4.2835,
+   "end": 4.825958
+  },
+  {
+   "text": "splits",
+   "start": 4.83775,
+   "end": 5.191541
+  },
+  {
+   "text": "the",
+   "start": 5.203291,
+   "end": 5.285832
+  },
+  {
+   "text": "merchant's",
+   "start": 5.297625,
+   "end": 5.651416
+  },
+  {
+   "text": "share",
+   "start": 5.663208,
+   "end": 6.040583
+  },
+  {
+   "text": "and",
+   "start": 6.123125,
+   "end": 6.193875
+  },
+  {
+   "text": "the",
+   "start": 6.205666,
+   "end": 6.264624
+  },
+  {
+   "text": "fee",
+   "start": 6.276416,
+   "end": 6.665582
+  },
+  {
+   "text": "in",
+   "start": 6.830666,
+   "end": 6.889624
+  },
+  {
+   "text": "the",
+   "start": 6.901416,
+   "end": 6.960374
+  },
+  {
+   "text": "same",
+   "start": 6.972166,
+   "end": 7.196207
+  },
+  {
+   "text": "transaction",
+   "start": 7.208,
+   "end": 7.950916
+  }
+ ],
+ "escrow": [
+  {
+   "text": "Converting",
+   "start": 0.1,
+   "end": 0.607083
+  },
+  {
+   "text": "between",
+   "start": 0.618875,
+   "end": 0.972666
+  },
+  {
+   "text": "dollars",
+   "start": 0.984416,
+   "end": 1.444332
+  },
+  {
+   "text": "and",
+   "start": 1.456125,
+   "end": 1.526875
+  },
+  {
+   "text": "bolivianos",
+   "start": 1.538666,
+   "end": 2.210832
+  },
+  {
+   "text": "Funds",
+   "start": 2.55,
+   "end": 2.903791
+  },
+  {
+   "text": "sit",
+   "start": 2.915583,
+   "end": 3.045291
+  },
+  {
+   "text": "in",
+   "start": 3.057083,
+   "end": 3.127833
+  },
+  {
+   "text": "escrow",
+   "start": 3.139625,
+   "end": 3.552375
+  },
+  {
+   "text": "never",
+   "start": 3.894333,
+   "end": 4.082999
+  },
+  {
+   "text": "with",
+   "start": 4.094791,
+   "end": 4.248082
+  },
+  {
+   "text": "us",
+   "start": 4.259916,
+   "end": 4.542916
+  },
+  {
+   "text": "If",
+   "start": 4.884916,
+   "end": 5.061791
+  },
+  {
+   "text": "the",
+   "start": 5.073583,
+   "end": 5.144333
+  },
+  {
+   "text": "bolivianos",
+   "start": 5.156125,
+   "end": 5.781125
+  },
+  {
+   "text": "never",
+   "start": 5.792916,
+   "end": 6.087707
+  },
+  {
+   "text": "arrive",
+   "start": 6.099541,
+   "end": 6.500499
+  },
+  {
+   "text": "the",
+   "start": 6.748125,
+   "end": 6.842458
+  },
+  {
+   "text": "order",
+   "start": 6.85425,
+   "end": 7.113666
+  },
+  {
+   "text": "expires",
+   "start": 7.125458,
+   "end": 7.797624
+  },
+  {
+   "text": "and",
+   "start": 8.009916,
+   "end": 8.151416
+  },
+  {
+   "text": "one",
+   "start": 8.163208,
+   "end": 8.281124
+  },
+  {
+   "text": "hundred",
+   "start": 8.292916,
+   "end": 8.564124
+  },
+  {
+   "text": "percent",
+   "start": 8.575958,
+   "end": 8.929749
+  },
+  {
+   "text": "comes",
+   "start": 8.9415,
+   "end": 9.200916
+  },
+  {
+   "text": "back",
+   "start": 9.21275,
+   "end": 9.566541
+  },
+  {
+   "text": "at",
+   "start": 9.932083,
+   "end": 10.002833
+  },
+  {
+   "text": "zero",
+   "start": 10.014625,
+   "end": 10.380208
+  },
+  {
+   "text": "fee",
+   "start": 10.392,
+   "end": 10.710416
+  }
+ ],
+ "agents": [
+  {
+   "text": "You",
+   "start": 0.1,
+   "end": 0.276875
+  },
+  {
+   "text": "can",
+   "start": 0.288666,
+   "end": 0.394791
+  },
+  {
+   "text": "even",
+   "start": 0.406583,
+   "end": 0.607041
+  },
+  {
+   "text": "hand",
+   "start": 0.618875,
+   "end": 0.878291
+  },
+  {
+   "text": "payouts",
+   "start": 0.890083,
+   "end": 1.291041
+  },
+  {
+   "text": "to",
+   "start": 1.302833,
+   "end": 1.420749
+  },
+  {
+   "text": "an",
+   "start": 1.432541,
+   "end": 1.526874
+  },
+  {
+   "text": "agent",
+   "start": 1.538666,
+   "end": 1.927832
+  },
+  {
+   "text": "Set",
+   "start": 2.267,
+   "end": 2.491041
+  },
+  {
+   "text": "a",
+   "start": 2.502833,
+   "end": 2.5499989
+  },
+  {
+   "text": "budget",
+   "start": 2.561791,
+   "end": 2.927374
+  },
+  {
+   "text": "a",
+   "start": 3.233958,
+   "end": 3.2811239
+  },
+  {
+   "text": "cap",
+   "start": 3.292916,
+   "end": 3.552332
+  },
+  {
+   "text": "per",
+   "start": 3.564166,
+   "end": 3.693874
+  },
+  {
+   "text": "payment",
+   "start": 3.705666,
+   "end": 4.118416
+  },
+  {
+   "text": "a",
+   "start": 4.413208,
+   "end": 4.4603739
+  },
+  {
+   "text": "daily",
+   "start": 4.472166,
+   "end": 4.731582
+  },
+  {
+   "text": "limit",
+   "start": 4.743416,
+   "end": 5.026416
+  },
+  {
+   "text": "and",
+   "start": 5.344791,
+   "end": 5.403749
+  },
+  {
+   "text": "who",
+   "start": 5.415583,
+   "end": 5.521708
+  },
+  {
+   "text": "it",
+   "start": 5.5335,
+   "end": 5.60425
+  },
+  {
+   "text": "may",
+   "start": 5.616041,
+   "end": 5.757541
+  },
+  {
+   "text": "pay",
+   "start": 5.769333,
+   "end": 6.028749
+  },
+  {
+   "text": "Anything",
+   "start": 6.37075,
+   "end": 6.842458
+  },
+  {
+   "text": "outside",
+   "start": 6.85425,
+   "end": 7.267
+  },
+  {
+   "text": "the",
+   "start": 7.278791,
+   "end": 7.373124
+  },
+  {
+   "text": "rules",
+   "start": 7.384916,
+   "end": 7.691499
+  },
+  {
+   "text": "is",
+   "start": 7.715083,
+   "end": 7.832999
+  },
+  {
+   "text": "blocked",
+   "start": 7.844791,
+   "end": 8.163207
+  },
+  {
+   "text": "on-chain",
+   "start": 8.175,
+   "end": 8.6585
+  },
+  {
+   "text": "Revoke",
+   "start": 9.000458,
+   "end": 9.389624
+  },
+  {
+   "text": "it",
+   "start": 9.401416,
+   "end": 9.483957
+  },
+  {
+   "text": "in",
+   "start": 9.49575,
+   "end": 9.590083
+  },
+  {
+   "text": "one",
+   "start": 9.601875,
+   "end": 9.766958
+  },
+  {
+   "text": "click",
+   "start": 9.778791,
+   "end": 10.132582
+  }
+ ],
+ "tech": [
+  {
+   "text": "Under",
+   "start": 0.1,
+   "end": 0.359416
+  },
+  {
+   "text": "the",
+   "start": 0.371208,
+   "end": 0.441958
+  },
+  {
+   "text": "hood",
+   "start": 0.453791,
+   "end": 0.760374
+  },
+  {
+   "text": "a",
+   "start": 1.161333,
+   "end": 1.173124
+  },
+  {
+   "text": "Shanghai",
+   "start": 1.184916,
+   "end": 1.798124
+  },
+  {
+   "text": "E-V-M",
+   "start": 1.809916,
+   "end": 2.222666
+  },
+  {
+   "text": "contract",
+   "start": 2.234416,
+   "end": 2.765082
+  },
+  {
+   "text": "for",
+   "start": 2.776875,
+   "end": 2.941958
+  },
+  {
+   "text": "Aevum",
+   "start": 2.989166,
+   "end": 3.307582
+  },
+  {
+   "text": "gasless",
+   "start": 3.63775,
+   "end": 4.062291
+  },
+  {
+   "text": "payments",
+   "start": 4.074041,
+   "end": 4.439624
+  },
+  {
+   "text": "a",
+   "start": 4.451416,
+   "end": 4.510374
+  },
+  {
+   "text": "relayer",
+   "start": 4.522166,
+   "end": 4.946707
+  },
+  {
+   "text": "cannot",
+   "start": 4.9585,
+   "end": 5.383041
+  },
+  {
+   "text": "redirect",
+   "start": 5.394791,
+   "end": 5.878291
+  },
+  {
+   "text": "and",
+   "start": 6.173125,
+   "end": 6.255666
+  },
+  {
+   "text": "twenty-two",
+   "start": 6.267458,
+   "end": 6.680208
+  },
+  {
+   "text": "tests",
+   "start": 6.692,
+   "end": 7.022208
+  },
+  {
+   "text": "covering",
+   "start": 7.033958,
+   "end": 7.375958
+  },
+  {
+   "text": "every",
+   "start": 7.411333,
+   "end": 7.599999
+  },
+  {
+   "text": "limit",
+   "start": 7.611791,
+   "end": 7.930207
+  }
+ ],
+ "cta": [
+  {
+   "text": "QoriPay",
+   "start": 0.1,
+   "end": 0.689625
+  },
+  {
+   "text": "Payments",
+   "start": 1.028791,
+   "end": 1.406166
+  },
+  {
+   "text": "for",
+   "start": 1.417916,
+   "end": 1.547624
+  },
+  {
+   "text": "Bolivia",
+   "start": 1.559416,
+   "end": 1.983957
+  },
+  {
+   "text": "ready",
+   "start": 2.349541,
+   "end": 2.514624
+  },
+  {
+   "text": "for",
+   "start": 2.526416,
+   "end": 2.667916
+  },
+  {
+   "text": "agents",
+   "start": 2.679708,
+   "end": 3.210374
+  },
+  {
+   "text": "Try",
+   "start": 3.552375,
+   "end": 3.811791
+  },
+  {
+   "text": "the",
+   "start": 3.823583,
+   "end": 3.917916
+  },
+  {
+   "text": "live",
+   "start": 3.929708,
+   "end": 4.177333
+  },
+  {
+   "text": "demo",
+   "start": 4.189166,
+   "end": 4.448582
+  },
+  {
+   "text": "today",
+   "start": 4.460375,
+   "end": 4.802375
+  }
+ ]
+}

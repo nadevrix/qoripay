@@ -1,0 +1,22 @@
+{
+ "order": [
+  "hook",
+  "problem",
+  "reveal",
+  "link",
+  "escrow",
+  "agents",
+  "tech",
+  "cta"
+ ],
+ "durations": {
+  "hook": 4.728,
+  "problem": 5.76,
+  "reveal": 6.72,
+  "link": 8.304,
+  "escrow": 11.064,
+  "agents": 10.488,
+  "tech": 8.28,
+  "cta": 5.16
+ }
+}

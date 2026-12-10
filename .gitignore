@@ -28,3 +28,9 @@ Thumbs.db
 .playwright-mcp/
 web/tsconfig.tsbuildinfo
 .vercel/
+
+# Video project (Remotion): sources are tracked, build outputs are not
+video/node_modules/
+video/out/
+video/public/audio/music.wav
+video/public/shots/
